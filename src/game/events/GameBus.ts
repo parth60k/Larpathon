@@ -1,6 +1,7 @@
 import type { RandomEventDefinition } from '../../data/events/randomEvents';
 import type { InteractableId, Language } from '../../data/locales';
 import type { LocationId, RunStatus } from '../systems/GameState';
+import type { OnboardingState } from '../systems/OnboardingSystem';
 
 export interface ActivePromptPayload {
   id: InteractableId;
@@ -10,6 +11,7 @@ export interface ActivePromptPayload {
 type EventMap = {
   'language:changed': Language;
   'state:changed': void;
+  'onboarding:changed': Readonly<OnboardingState>;
   'ui:start-game': void;
   'ui:return-title': void;
   'ui:open-settings': void;

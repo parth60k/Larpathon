@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
     "test:wasd": "node scripts/test-wasd.mjs",
-    "test:phase3": "node scripts/test-phase3.mjs"
+    "test:phase3": "node scripts/test-phase3.mjs",
+    "test:onboarding": "node scripts/test-onboarding.mjs"
   },
   "dependencies": {
     "phaser": "^3.90.0"

@@ -2,6 +2,7 @@ import { getAllLocales, getLocale, type Language } from '../data/locales';
 import { gameBus } from '../game/events/GameBus';
 import { TitleScene } from '../game/scenes/TitleScene';
 import { gameState } from '../game/systems/GameState';
+import { onboarding } from '../game/systems/OnboardingSystem';
 
 export class LanguageSelectorUI {
   private titleOverlay: HTMLDivElement;
@@ -20,6 +21,10 @@ export class LanguageSelectorUI {
   private settingsTitleEl!: HTMLHeadingElement;
   private settingsNoteEl!: HTMLParagraphElement;
   private settingsLangGridEl!: HTMLDivElement;
+  private settingsGuideHeadingEl!: HTMLHeadingElement;
+  private settingsGuideControlsEl!: HTMLParagraphElement;
+  private settingsGuideLoopEl!: HTMLParagraphElement;
+  private settingsOnboardingBtn!: HTMLButtonElement;
   private settingsBackTitleBtn!: HTMLButtonElement;
   private settingsCloseBtn!: HTMLButtonElement;
 
@@ -115,6 +120,35 @@ export class LanguageSelectorUI {
     this.settingsNoteEl = document.createElement('p');
     this.settingsNoteEl.className = 'settings-note';
 
+    const guideBox = document.createElement('div');
+    guideBox.className = 'settings-guide';
+    this.settingsGuideHeadingEl = document.createElement('h3');
+    this.settingsGuideHeadingEl.className = 'settings-guide-heading';
+    this.settingsGuideControlsEl = document.createElement('p');
+    this.settingsGuideControlsEl.className = 'settings-guide-text';
+    this.settingsGuideLoopEl = document.createElement('p');
+    this.settingsGuideLoopEl.className = 'settings-guide-text';
+
+    this.settingsOnboardingBtn = document.createElement('button');
+    this.settingsOnboardingBtn.type = 'button';
+    this.settingsOnboardingBtn.className = 'btn btn-sm';
+    this.settingsOnboardingBtn.addEventListener('click', () => {
+      this.settingsOnboardingBtn.blur();
+      if (onboarding.isComplete()) {
+        onboarding.restart();
+      } else {
+        onboarding.skip();
+      }
+      this.render();
+    });
+
+    guideBox.append(
+      this.settingsGuideHeadingEl,
+      this.settingsGuideControlsEl,
+      this.settingsGuideLoopEl,
+      this.settingsOnboardingBtn
+    );
+
     const actions = document.createElement('div');
     actions.className = 'settings-actions';
 
@@ -134,7 +168,13 @@ export class LanguageSelectorUI {
     });
 
     actions.append(this.settingsBackTitleBtn, this.settingsCloseBtn);
-    card.append(this.settingsTitleEl, this.settingsLangGridEl, this.settingsNoteEl, actions);
+    card.append(
+      this.settingsTitleEl,
+      this.settingsLangGridEl,
+      this.settingsNoteEl,
+      guideBox,
+      actions
+    );
     this.settingsBackdrop.appendChild(card);
 
     this.settingsBackdrop.addEventListener('click', (event) => {
@@ -159,6 +199,10 @@ export class LanguageSelectorUI {
     });
 
     gameBus.on('language:changed', () => {
+      this.render();
+    });
+
+    gameBus.on('onboarding:changed', () => {
       this.render();
     });
 
@@ -227,6 +271,12 @@ export class LanguageSelectorUI {
 
     this.settingsTitleEl.textContent = t.settings.heading;
     this.settingsNoteEl.textContent = t.settings.note;
+    this.settingsGuideHeadingEl.textContent = t.settings.guideHeading;
+    this.settingsGuideControlsEl.textContent = t.settings.guideControls;
+    this.settingsGuideLoopEl.textContent = t.settings.guideLoop;
+    this.settingsOnboardingBtn.textContent = onboarding.isComplete()
+      ? t.settings.replayOnboardingButton
+      : t.settings.skipOnboardingButton;
     this.settingsBackTitleBtn.textContent = t.settings.backToTitleButton;
     this.settingsCloseBtn.textContent = t.settings.closeButton;
 

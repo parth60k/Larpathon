@@ -15,6 +15,7 @@ import { TASK_ORDER } from '../data/tasks';
 import { gameBus } from '../game/events/GameBus';
 import { maybeTriggerRandomEvent } from '../game/systems/EventSystem';
 import { gameState } from '../game/systems/GameState';
+import { onboarding } from '../game/systems/OnboardingSystem';
 import { adjustTeammateStats, applyStatEffects } from '../game/systems/StatSystem';
 import { addTaskProgress, assignTeammateToTask, syncTaskStatuses } from '../game/systems/TaskSystem';
 import { advanceTime } from '../game/systems/TimeSystem';
@@ -177,6 +178,9 @@ export class DialoguePanelUI {
     this.choiceMade = false;
     this.openedAt = performance.now();
     gameState.markTalkedTo(id);
+    if (this.isTeammate(id)) {
+      onboarding.recordTeammateTalk();
+    }
     syncTaskStatuses();
 
     this.wrapper.classList.remove('hidden');
@@ -208,6 +212,7 @@ export class DialoguePanelUI {
 
     applyStatEffects(outcome.effects);
     adjustTeammateStats(teammateId, outcome.teammateEnergyDelta, outcome.teammateTrustDelta);
+    onboarding.recordAssignOrChoice();
 
     const tm = gameState.getState().teammates[teammateId];
     let bonusGained = 0;
@@ -230,6 +235,7 @@ export class DialoguePanelUI {
 
   private handleAssign(teammateId: TeammateId, taskId: TaskId): void {
     const { fitQuality } = assignTeammateToTask(teammateId, taskId);
+    onboarding.recordAssignOrChoice();
     const lang = gameState.getLanguage();
     const t = getLocale(lang);
     const fitNote =
@@ -348,9 +354,10 @@ export class DialoguePanelUI {
       ? this.currentReply[lang]
       : this.getOpeningLine(teammateId);
 
-    // 4 choice buttons (Motivate / Roast / Pressure / Support)
+    // 4 choice buttons (Motivate / Roast / Pressure / Support) unlock in Episode 3
+    const choicesUnlocked = onboarding.isFeatureUnlocked('choices');
     this.choicesRowEl.replaceChildren();
-    if (!this.choiceMade) {
+    if (choicesUnlocked && !this.choiceMade) {
       for (const style of CHOICE_ORDER) {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -364,24 +371,28 @@ export class DialoguePanelUI {
       }
     }
 
-    // Quick task assignment buttons for unlocked, incomplete tasks
-    this.assignSectionEl.classList.remove('hidden');
-    this.assignHeadingEl.textContent = t.dialogue.assignHeading;
-    this.assignButtonsEl.replaceChildren();
+    // Quick task assignment buttons unlock in Episode 3
+    if (!choicesUnlocked) {
+      this.assignSectionEl.classList.add('hidden');
+    } else {
+      this.assignSectionEl.classList.remove('hidden');
+      this.assignHeadingEl.textContent = t.dialogue.assignHeading;
+      this.assignButtonsEl.replaceChildren();
 
-    for (const taskId of TASK_ORDER) {
-      const taskState = s.tasks[taskId];
-      if (taskState.status === 'locked' || taskState.status === 'complete') continue;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      const isCurrent = tm.assignedTaskId === taskId;
-      btn.className = `btn btn-sm assign-pill${isCurrent ? ' active' : ''}`;
-      btn.textContent = `${t.tasks[taskId].shortTitle} (${taskState.progress}%)`;
-      btn.addEventListener('click', () => {
-        btn.blur();
-        this.handleAssign(teammateId, taskId);
-      });
-      this.assignButtonsEl.appendChild(btn);
+      for (const taskId of TASK_ORDER) {
+        const taskState = s.tasks[taskId];
+        if (taskState.status === 'locked' || taskState.status === 'complete') continue;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isCurrent = tm.assignedTaskId === taskId;
+        btn.className = `btn btn-sm assign-pill${isCurrent ? ' active' : ''}`;
+        btn.textContent = `${t.tasks[taskId].shortTitle} (${taskState.progress}%)`;
+        btn.addEventListener('click', () => {
+          btn.blur();
+          this.handleAssign(teammateId, taskId);
+        });
+        this.assignButtonsEl.appendChild(btn);
+      }
     }
 
     this.hintEl.textContent = t.dialogue.hint;

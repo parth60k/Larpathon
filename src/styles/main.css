@@ -904,3 +904,78 @@ body,
   color: var(--muted);
   font-weight: 700;
 }
+
+/* ---------- Story Onboarding Cue & Settings Guide ---------- */
+.onboarding-banner {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(740px, calc(100% - 28px));
+  background: rgba(255, 248, 235, 0.96);
+  border: 2.5px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+  padding: 6px 12px 6px 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.onboarding-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--mustard);
+  border: 1.8px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 9px;
+  white-space: nowrap;
+}
+
+.onboarding-cue {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.onboarding-skip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--paper-warm);
+  border: 1.8px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 9px;
+  cursor: pointer;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.onboarding-skip:hover {
+  background: #ffe0b2;
+  color: var(--ink);
+}
+
+.settings-guide {
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.settings-guide-heading {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 16px;
+}
+
+.settings-guide-text {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+  font-weight: 600;
+}

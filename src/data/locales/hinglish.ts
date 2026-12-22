@@ -16,8 +16,8 @@ export const hinglishLocale: LocaleDictionary = {
     languageHeading: 'Language chuno',
     languageHint: 'Baad mein settings se kabhi bhi badal sakte ho.',
     startButton: 'Hostel Room mein ghuso',
-    controlsSummary: 'WASD / Arrows: Chalo  •  E / Space: Interact  •  Esc: Menu',
-    phaseBadge: 'Phase 2 Core Gameplay • Local Authored Build'
+    controlsSummary: 'Arrow Keys: Chalo  •  E / Space: Interact  •  Esc: Menu',
+    phaseBadge: 'Phase 3 Campus Build • Story Onboarding'
   },
   hud: {
     locationHostel: 'Room 204',
@@ -33,7 +33,7 @@ export const hinglishLocale: LocaleDictionary = {
     trustLabel: 'Trust',
     coordinationLabel: 'Coord',
     stimulationLabel: 'Dopamine',
-    controlsHint: 'WASD / Arrows: Chalo • E / Space: Interact • Esc: Settings',
+    controlsHint: 'Arrow Keys: Chalo • E / Space: Interact • Esc: Settings',
     languageButton: 'Bhasha',
     menuButton: 'Title',
     hoursShort: 'h',
@@ -44,7 +44,46 @@ export const hinglishLocale: LocaleDictionary = {
     languageLabel: 'Game ki language',
     closeButton: 'Wapas room mein',
     backToTitleButton: 'Title screen par jao',
-    note: 'Language badalne se tumhara current progress reset nahi hoga.'
+    note: 'Language badalne se tumhara current progress reset nahi hoga.',
+    guideHeading: 'Controls & Quick Guide',
+    guideControls: 'Arrow Keys se chalo • E ya Space se interact karo • Esc se menu kholo.',
+    guideLoop:
+      'Laptop par 5 milestones track karo, teammates ko unke best-fit tasks do, apna Bhookh/Energy/Focus sambhalo, aur Mess, Chai Tapri ya Terrace par break lo.',
+    skipOnboardingButton: 'Onboarding skip karo',
+    replayOnboardingButton: 'Onboarding phir se dekho'
+  },
+  onboarding: {
+    episodePrefix: 'Episode',
+    skipButton: 'Skip',
+    completedToast: 'Poora campus aur saare systems unlock ho gaye — ab submission phod do!',
+    lockedBreakToast: 'Pehle teammates aur project board dekh lete hain — rest/snacks thodi der mein!',
+    lockedTravelToast: 'Abhi room mein thoda settle ho jao — campus travel Episode 6 mein khulega!',
+    episodes: {
+      1: {
+        title: 'Room 204 Mein Swagat Hai',
+        cue: 'Abhi aankh khuli hai! Arrow keys se chalo aur kisi teammate se baat karo.'
+      },
+      2: {
+        title: 'Project Ka Scene',
+        cue: 'Kal subah 9 AM submission hai! Study Desk par jaakar Laptop kholo.'
+      },
+      3: {
+        title: 'Sabka Apna Kaam',
+        cue: 'Teammate se baat karo — unhe task assign karo aur ek response chuno.'
+      },
+      4: {
+        title: 'Thoda Saans Lo',
+        cue: 'Bhookh, Energy aur Focus dekho! Bed par rest karo ya Phone corner se snacks lo.'
+      },
+      5: {
+        title: 'Sab Kuch Gadbad Ho Raha Hai',
+        cue: 'Hostel chaos shuru! Apna pehla random event handle karo.'
+      },
+      6: {
+        title: 'Campus Ghoom Aao',
+        cue: 'Corridor Door khul gaya! Mess, Chai Tapri ya Terrace visit karo.'
+      }
+    }
   },
   interaction: {
     promptPrefix: 'E / Space',

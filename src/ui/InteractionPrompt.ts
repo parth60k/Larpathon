@@ -1,6 +1,7 @@
 import { getLocale, type InteractableId } from '../data/locales';
 import { gameBus, type ActivePromptPayload } from '../game/events/GameBus';
 import { gameState } from '../game/systems/GameState';
+import { onboarding } from '../game/systems/OnboardingSystem';
 
 export class InteractionPromptUI {
   private button: HTMLButtonElement;
@@ -24,10 +25,17 @@ export class InteractionPromptUI {
     this.button.addEventListener('click', () => {
       if (this.activePrompt && !this.suppressed) {
         const id = this.activePrompt.id;
+        const t = getLocale(gameState.getLanguage());
         if (id === 'return_hostel') {
           gameBus.emit('location:travel', 'hostel');
         } else if (id === 'door') {
-          gameBus.emit('activity:open', 'travel');
+          if (!onboarding.isFeatureUnlocked('travel')) {
+            gameBus.emit('toast:show', t.onboarding.lockedTravelToast);
+          } else {
+            gameBus.emit('activity:open', 'travel');
+          }
+        } else if ((id === 'bed' || id === 'phone') && !onboarding.isFeatureUnlocked('breaks')) {
+          gameBus.emit('toast:show', t.onboarding.lockedBreakToast);
         } else if (
           id === 'laptop' ||
           id === 'bed' ||

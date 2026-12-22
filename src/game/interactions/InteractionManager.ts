@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
-import type { InteractableId } from '../../data/locales';
+import { getLocale, type InteractableId } from '../../data/locales';
 import { gameBus } from '../events/GameBus';
+import { gameState } from '../systems/GameState';
+import { onboarding } from '../systems/OnboardingSystem';
 
 export interface InteractableTarget {
   id: InteractableId;
@@ -85,10 +87,17 @@ export class InteractionManager {
         Phaser.Input.Keyboard.JustDown(this.keySpace)
       ) {
         const id = this.activeTarget.id;
+        const t = getLocale(gameState.getLanguage());
         if (id === 'return_hostel') {
           gameBus.emit('location:travel', 'hostel');
         } else if (id === 'door') {
-          gameBus.emit('activity:open', 'travel');
+          if (!onboarding.isFeatureUnlocked('travel')) {
+            gameBus.emit('toast:show', t.onboarding.lockedTravelToast);
+          } else {
+            gameBus.emit('activity:open', 'travel');
+          }
+        } else if ((id === 'bed' || id === 'phone') && !onboarding.isFeatureUnlocked('breaks')) {
+          gameBus.emit('toast:show', t.onboarding.lockedBreakToast);
         } else if (
           id === 'laptop' ||
           id === 'bed' ||

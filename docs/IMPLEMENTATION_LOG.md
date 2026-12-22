@@ -142,6 +142,33 @@ Initialized the Git repository connected to `https://github.com/parth60k/Larpath
 - `npm run test:wasd`: Passed 12/12 individual W/A/S/D and Arrow movement checks with 0 console errors.
 - `npm run test:phase3`: Passed full 4-location tour (`Room 204 → Hostel Mess → Room 204 → Chai Tapri → Room 204 → Hostel Terrace → Room 204`), verifying WASD movement inside every location, HUD location updates, deadline/hunger persistence across transitions, and 0 console errors.
 
+---
+
+## 2026-12-22 — UX Polish: Arrow-Only Hint & Progressive Story Onboarding (Episodes 1–6)
+
+### Changes Implemented
+1. **Removed WASD Label (Kept WASD Working)**:
+   - Updated `title.controlsSummary`, `hud.controlsHint`, and `settings.guideControls` in both `hinglish.ts` and `en.ts` to show only Arrow Keys (`Arrow Keys: Chalo` / `Arrow Keys: Move`). WASD remains fully active in `Player.ts`.
+2. **Progressive Story-Driven Onboarding (`src/game/systems/OnboardingSystem.ts`)**:
+   - **Episode 1 — Welcome to Room 204**: Minimal HUD (`Room 204` + compact `Episode 1/6` story pill + `Skip`), teaches movement and talking to a teammate.
+   - **Episode 2 — The Project Situation**: Reveals Deadline & Project % in HUD; prompts player to check the Study Desk & Laptop.
+   - **Episode 3 — Everyone Has a Job**: Reveals Morale meter, 4 dialogue choices (Motivate, Roast, Pressure, Support), and task assignments.
+   - **Episode 4 — Take a Breather**: Reveals Hunger, Energy, and Focus meters and unlocks Bed rest & Phone/Snacks activities.
+   - **Episode 5 — Everything Is Going Wrong**: Unlocks Random Events and triggers the starter hostel Wi-Fi event so players experience choice consequences.
+   - **Episode 6 — Explore Campus**: Unlocks the Corridor Door Campus Travel menu (Mess, Chai Tapri, Terrace); visiting a campus location completes onboarding.
+3. **Persistence, Skip & Settings Guide**:
+   - Persists onboarding state in `localStorage` (`group-project-exe:onboarding`) so returning players resume where they left off without repeating completed episodes.
+   - Added inline `Skip` button on the Episode cue bar plus a **Controls & Quick Guide** section and **Skip / Replay Onboarding** toggle inside the Settings modal (`LanguageSelector.ts`).
+
+### Verification
+- `npm run typecheck`: Passed (0 errors).
+- `npm run lint`: Passed (0 errors/warnings).
+- `npm run build`: Passed (`dist/` built cleanly).
+- `npm run test:wasd`: Passed 12/12 individual W/A/S/D and Arrow movement tests.
+- `npm run test:onboarding` (`scripts/test-onboarding.mjs`): Passed — verified no WASD text in title/HUD hints, Episode 1 minimal HUD, Episode 1→2→3→4 progression, reload resuming at Episode 4/6 from `localStorage`, and Skip button cleanly unlocking free-play.
+- `npm run test:phase3`: Passed 4-location tour & state persistence with 0 console errors.
+
+
 
 
 

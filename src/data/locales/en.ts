@@ -16,8 +16,8 @@ export const enLocale: LocaleDictionary = {
     languageHeading: 'Choose your language',
     languageHint: 'You can switch anytime from the settings button.',
     startButton: 'Enter Hostel Room',
-    controlsSummary: 'WASD / Arrows: Move  •  E / Space: Interact  •  Esc: Menu',
-    phaseBadge: 'Phase 2 Core Gameplay • Local Authored Build'
+    controlsSummary: 'Arrow Keys: Move  •  E / Space: Interact  •  Esc: Menu',
+    phaseBadge: 'Phase 3 Campus Build • Story Onboarding'
   },
   hud: {
     locationHostel: 'Room 204',
@@ -33,7 +33,7 @@ export const enLocale: LocaleDictionary = {
     trustLabel: 'Trust',
     coordinationLabel: 'Coord',
     stimulationLabel: 'Dopamine',
-    controlsHint: 'WASD / Arrows: Move • E / Space: Interact • Esc: Settings',
+    controlsHint: 'Arrow Keys: Move • E / Space: Interact • Esc: Settings',
     languageButton: 'Language',
     menuButton: 'Title',
     hoursShort: 'h',
@@ -44,7 +44,46 @@ export const enLocale: LocaleDictionary = {
     languageLabel: 'Display & dialogue language',
     closeButton: 'Back to Room',
     backToTitleButton: 'Return to Title',
-    note: 'Switching language updates everything immediately without resetting your current run.'
+    note: 'Switching language updates everything immediately without resetting your current run.',
+    guideHeading: 'Controls & Quick Guide',
+    guideControls: 'Move with Arrow Keys • Press E or Space to interact • Press Esc for settings.',
+    guideLoop:
+      'Track 5 project milestones on the Laptop, assign teammates to their strengths, manage Hunger/Energy/Focus, and visit the Mess, Chai Tapri, or Terrace when needed.',
+    skipOnboardingButton: 'Skip Onboarding',
+    replayOnboardingButton: 'Replay Onboarding'
+  },
+  onboarding: {
+    episodePrefix: 'Episode',
+    skipButton: 'Skip',
+    completedToast: 'All systems and campus spots unlocked — go crush that 9 AM submission!',
+    lockedBreakToast: 'Check in with your squad and the laptop first — breaks unlock shortly!',
+    lockedTravelToast: 'Get your bearings in Room 204 first — campus travel opens in Episode 6!',
+    episodes: {
+      1: {
+        title: 'Welcome to Room 204',
+        cue: 'You just woke up! Move around with Arrow keys and talk to a teammate.'
+      },
+      2: {
+        title: 'The Project Situation',
+        cue: 'Submission is 9 AM tomorrow! Walk to the Study Desk and open the Laptop.'
+      },
+      3: {
+        title: 'Everyone Has a Job',
+        cue: 'Talk to a teammate — assign them a task and pick how to respond.'
+      },
+      4: {
+        title: 'Take a Breather',
+        cue: 'Watch Hunger, Energy & Focus! Rest on the Bed or grab snacks at the Phone corner.'
+      },
+      5: {
+        title: 'Everything Is Going Wrong',
+        cue: 'Classic hostel chaos! Handle your first unexpected event.'
+      },
+      6: {
+        title: 'Explore Campus',
+        cue: 'The Corridor Door is open! Step out to visit the Mess, Chai Tapri, or Terrace.'
+      }
+    }
   },
   interaction: {
     promptPrefix: 'E / Space',

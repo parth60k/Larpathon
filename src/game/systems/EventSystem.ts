@@ -1,13 +1,28 @@
 import { RANDOM_EVENTS, type RandomEventChoice, type RandomEventDefinition } from '../../data/events/randomEvents';
 import { gameBus } from '../events/GameBus';
 import { gameState } from './GameState';
+import { onboarding } from './OnboardingSystem';
 import { applyStatEffects } from './StatSystem';
 import { addTaskProgress, getOverallProjectCompletion } from './TaskSystem';
 import { advanceTime } from './TimeSystem';
 
+export function triggerOnboardingFirstEvent(): RandomEventDefinition | null {
+  const s = gameState.getState();
+  if (s.runStatus !== 'playing') return null;
+  const starter = RANDOM_EVENTS.find((ev) => ev.id === 'wifi_drop') ?? RANDOM_EVENTS[0];
+  if (!starter) return null;
+  if (!s.seenEvents.includes(starter.id)) {
+    s.seenEvents.push(starter.id);
+  }
+  s.lastEventActionIndex = s.actionsTaken;
+  gameBus.emit('event:open', starter);
+  return starter;
+}
+
 export function maybeTriggerRandomEvent(): RandomEventDefinition | null {
   const s = gameState.getState();
   if (s.runStatus !== 'playing') return null;
+  if (!onboarding.isFeatureUnlocked('events')) return null;
 
   // Deterministic pacing: trigger a contextual event every 2 meaningful actions
   if (s.actionsTaken < 2 || s.actionsTaken - s.lastEventActionIndex < 2) {

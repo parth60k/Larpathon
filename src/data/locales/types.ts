@@ -68,6 +68,19 @@ export interface LocaleDictionary {
     closeButton: string;
     backToTitleButton: string;
     note: string;
+    guideHeading: string;
+    guideControls: string;
+    guideLoop: string;
+    skipOnboardingButton: string;
+    replayOnboardingButton: string;
+  };
+  onboarding: {
+    episodePrefix: string;
+    skipButton: string;
+    completedToast: string;
+    lockedBreakToast: string;
+    lockedTravelToast: string;
+    episodes: Record<1 | 2 | 3 | 4 | 5 | 6, { title: string; cue: string }>;
   };
   interaction: {
     promptPrefix: string;

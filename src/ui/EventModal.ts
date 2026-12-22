@@ -3,6 +3,7 @@ import { getLocale } from '../data/locales';
 import { gameBus } from '../game/events/GameBus';
 import { resolveRandomEventChoice } from '../game/systems/EventSystem';
 import { gameState } from '../game/systems/GameState';
+import { onboarding } from '../game/systems/OnboardingSystem';
 
 export class EventModalUI {
   private backdrop: HTMLDivElement;
@@ -61,6 +62,7 @@ export class EventModalUI {
   private pickChoice(choice: RandomEventChoice): void {
     const lang = gameState.getLanguage();
     resolveRandomEventChoice(choice);
+    onboarding.recordEventResolved();
     gameBus.emit('toast:show', choice.outcomeText[lang]);
     this.close(true);
   }

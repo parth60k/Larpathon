@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { CHARACTERS } from '../../data/characters';
+import { onboarding } from '../systems/OnboardingSystem';
 
 interface MovementKeys {
   w: Phaser.Input.Keyboard.Key;
@@ -63,6 +64,7 @@ export class Player {
   private speed = 225;
   private movementLocked = false;
   private walkTimer = 0;
+  private movedDistance = 0;
   private idleTimer = 0;
   private idleFrame = false;
 
@@ -224,6 +226,10 @@ export class Player {
       else if (vx > 5) this.sprite.setFlipX(false);
 
       this.walkTimer += delta * 0.014;
+      this.movedDistance += (this.speed * delta) / 1000;
+      if (this.movedDistance >= 36) {
+        onboarding.recordMovement();
+      }
       const bounce = Math.abs(Math.sin(this.walkTimer));
       this.sprite.setAngle(Math.sin(this.walkTimer) * 3.2);
       this.sprite.setScale(1 - bounce * 0.03, 1 + bounce * 0.04);

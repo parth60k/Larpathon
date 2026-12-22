@@ -167,6 +167,9 @@ try {
     await sleep(150);
   }
   await sleep(250);
+  // Skip progressive onboarding to test free-play campus travel directly
+  await cdp.evalJson("document.querySelector('.onboarding-skip')?.click()");
+  await sleep(200);
 
   // 1. Hostel -> Mess
   await travelFromHostel(cdp, 0);
