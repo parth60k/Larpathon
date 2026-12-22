@@ -1,5 +1,6 @@
 import { RANDOM_EVENTS, type RandomEventChoice, type RandomEventDefinition } from '../../data/events/randomEvents';
 import { gameBus } from '../events/GameBus';
+import { maybeTriggerDisaster } from './ChaosSystem';
 import { gameState } from './GameState';
 import { onboarding } from './OnboardingSystem';
 import { applyStatEffects } from './StatSystem';
@@ -23,6 +24,11 @@ export function maybeTriggerRandomEvent(): RandomEventDefinition | null {
   const s = gameState.getState();
   if (s.runStatus !== 'playing') return null;
   if (!onboarding.isFeatureUnlocked('events')) return null;
+
+  // Occasionally escalate into a dramatic disaster event instead of a minor random event
+  if (maybeTriggerDisaster()) {
+    return null;
+  }
 
   // Deterministic pacing: trigger a contextual event every 2 meaningful actions
   if (s.actionsTaken < 2 || s.actionsTaken - s.lastEventActionIndex < 2) {

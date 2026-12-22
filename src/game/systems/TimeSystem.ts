@@ -2,7 +2,10 @@ import { getLocale, type TeammateId } from '../../data/locales';
 import { TASK_DEFINITIONS, TASK_ORDER } from '../../data/tasks';
 import { audioManager } from '../audio/AudioManager';
 import { gameBus } from '../events/GameBus';
+import { maybeTriggerFacultyBomb } from './ChaosSystem';
 import { gameState } from './GameState';
+import { pushPhoneMessage, pushPhoneNotification } from './PhoneSystem';
+import { refreshQuestsForClock } from './QuestSystem';
 import { clampMeter, refreshAllTeammateMoods } from './StatSystem';
 import { addTaskProgress, getOverallProjectCompletion, syncTaskStatuses } from './TaskSystem';
 
@@ -99,12 +102,14 @@ export function advanceTime(minutes: number, reasonLabel?: string): void {
     if (!wasComplete && s.tasks[taskId].progress >= 100) {
       audioManager.playSfx('task_complete');
       const tmName = loc.characters[tmId].name;
-      const taskTitle = loc.tasks[taskId].title;
-      const msg =
-        lang === 'hinglish'
-          ? `${tmName} ne ${taskTitle} complete kar diya!`
-          : `${tmName} finally finished ${taskTitle}!`;
-      gameBus.emit('toast:show', msg);
+      const msgH = `${tmName} ne ${getLocale('hinglish').tasks[taskId].title} complete kar diya!`;
+      const msgE = `${tmName} finally finished ${getLocale('en').tasks[taskId].title}!`;
+      gameBus.emit('toast:show', lang === 'hinglish' ? msgH : msgE);
+      pushPhoneMessage(tmId, 'group', {
+        hinglish: `Done bro! ${getLocale('hinglish').tasks[taskId].shortTitle} push kar diya hai!`,
+        en: `Done bro! Just pushed ${getLocale('en').tasks[taskId].shortTitle} to the repo!`
+      });
+      pushPhoneNotification('task', { hinglish: msgH, en: msgE });
       tm.assignedTaskId = null;
       tm.availability = 'available';
     }
@@ -112,6 +117,7 @@ export function advanceTime(minutes: number, reasonLabel?: string): void {
 
   syncTaskStatuses();
   refreshAllTeammateMoods();
+  refreshQuestsForClock();
 
   // Check run completion or deadline reached
   const allComplete = TASK_ORDER.every((id) => s.tasks[id].progress >= 100);
@@ -125,6 +131,10 @@ export function advanceTime(minutes: number, reasonLabel?: string): void {
     gameBus.emit('run:ended', 'deadline_missed');
   } else {
     gameState.saveProgress();
+    // Trigger the once-per-run Faculty Bomb when crossing <= 2h remaining
+    if (s.timeRemaining <= 120 && !s.facultyBomb.triggered) {
+      maybeTriggerFacultyBomb();
+    }
   }
 
   gameBus.emit('state:changed', undefined);

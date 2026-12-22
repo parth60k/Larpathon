@@ -94,6 +94,29 @@ async function holdKey(cdp, key, code, vk, ms) {
   await sleep(100);
 }
 
+async function walkUntil(cdp, key, code, vk, expr, maxMs = 8000) {
+  await cdp.send('Input.dispatchKeyEvent', {
+    type: 'keyDown',
+    key,
+    code,
+    windowsVirtualKeyCode: vk,
+    nativeVirtualKeyCode: vk
+  });
+  const start = Date.now();
+  while (Date.now() - start < maxMs) {
+    if (await cdp.evalJson(expr)) break;
+    await sleep(120);
+  }
+  await cdp.send('Input.dispatchKeyEvent', {
+    type: 'keyUp',
+    key,
+    code,
+    windowsVirtualKeyCode: vk,
+    nativeVirtualKeyCode: vk
+  });
+  await sleep(100);
+}
+
 try {
   const wsUrl = await waitForWsUrl();
   const ws = new WebSocket(wsUrl);
@@ -128,8 +151,8 @@ try {
   await sleep(200);
 
   // 1. Walk to Gamer (332, 368), verify spoken dialogue lines + assign task + pick spoken choice + time deduction
-  await holdKey(cdp, 'a', 'KeyA', 65, 1950);
-  await holdKey(cdp, 'w', 'KeyW', 87, 350);
+  await walkUntil(cdp, 'a', 'KeyA', 65, 'window.__GROUP_PROJECT_DEBUG__?.getPlayer()?.x <= 390');
+  await walkUntil(cdp, 'w', 'KeyW', 87, "Boolean(document.querySelector('.interaction-prompt') && !document.querySelector('.interaction-prompt').classList.contains('hidden'))");
   await holdKey(cdp, 'e', 'KeyE', 69, 90);
   await sleep(250);
 
@@ -172,7 +195,7 @@ try {
   await sleep(200);
 
   // 3. Test Audio Mute toggle & Settings audio sliders
-  await cdp.evalJson("document.querySelectorAll('.indie-menu-btn-inline')[0]?.click()");
+  await cdp.evalJson("Array.from(document.querySelectorAll('.indie-menu-btn-inline')).find(b => !b.classList.contains('indie-phone-btn'))?.click()");
   await sleep(150);
   const audioStored = await cdp.evalJson("window.localStorage.getItem('group-project-exe:audio')");
   console.log('[PASS] 4. Audio Mute Persisted:', audioStored);
@@ -181,8 +204,8 @@ try {
   }
 
   // 4. Walk to Study Desk & Laptop (630, 214) -> verify redesigned workspace status labels
-  await holdKey(cdp, 'd', 'KeyD', 68, 1050);
-  await holdKey(cdp, 'w', 'KeyW', 87, 1300);
+  await walkUntil(cdp, 'd', 'KeyD', 68, 'window.__GROUP_PROJECT_DEBUG__?.getPlayer()?.x >= 600');
+  await walkUntil(cdp, 'w', 'KeyW', 87, "Boolean(document.querySelector('.interaction-prompt') && !document.querySelector('.interaction-prompt').classList.contains('hidden'))");
   await holdKey(cdp, 'e', 'KeyE', 69, 90);
   await sleep(250);
   const laptopStatus = await cdp.evalJson(
@@ -195,8 +218,8 @@ try {
   await sleep(200);
 
   // 5. Walk to Phone & Snacks crate (758, 576) -> test Reels cinematic!
-  await holdKey(cdp, 's', 'KeyS', 83, 1850);
-  await holdKey(cdp, 'd', 'KeyD', 68, 600);
+  await walkUntil(cdp, 's', 'KeyS', 83, 'window.__GROUP_PROJECT_DEBUG__?.getPlayer()?.y >= 540');
+  await walkUntil(cdp, 'd', 'KeyD', 68, "window.__GROUP_PROJECT_DEBUG__?.getPlayer()?.x >= 715 && !document.querySelector('.interaction-prompt')?.classList.contains('hidden')");
   await holdKey(cdp, 'e', 'KeyE', 69, 90);
   await sleep(250);
   await cdp.evalJson("document.querySelector('.action-choice-card')?.click()");

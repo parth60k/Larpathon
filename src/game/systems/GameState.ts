@@ -1,4 +1,6 @@
 import { loadSavedLanguage, saveLanguage, type Language, type TaskId, type TeammateId } from '../../data/locales';
+import type { FacultyBombId } from '../../data/events/facultyBombs';
+import type { QuestId } from '../../data/quests/sideQuests';
 
 export type LocationId = 'hostel' | 'mess' | 'chai' | 'terrace' | 'ending';
 export type MoodId =
@@ -26,6 +28,26 @@ export interface TaskState {
   assignedTo: TeammateId[];
 }
 
+export interface PhoneChatMessage {
+  id: string;
+  senderId: TeammateId | 'faculty' | 'system';
+  channel: 'group' | 'faculty';
+  clock: string;
+  text: Record<Language, string>;
+}
+
+export interface PhoneNotification {
+  id: string;
+  kind: 'quest' | 'task' | 'faculty' | 'disaster' | 'deadline';
+  clock: string;
+  text: Record<Language, string>;
+}
+
+export interface QuestProgressState {
+  status: 'available' | 'active' | 'completed' | 'failed' | 'expired';
+  expiresAtTimeRemaining: number;
+}
+
 export interface GameStateData {
   language: Language;
   currentLocation: LocationId;
@@ -33,6 +55,7 @@ export interface GameStateData {
   runStatus: RunStatus;
   actionsTaken: number;
   lastEventActionIndex: number;
+  lastDisasterActionIndex: number;
   player: {
     hunger: number;
     energy: number;
@@ -48,7 +71,20 @@ export interface GameStateData {
   tasks: Record<TaskId, TaskState>;
   talkedTo: Set<string>;
   seenEvents: string[];
+  seenDisasters: string[];
   history: string[];
+  quests: Partial<Record<QuestId, QuestProgressState>>;
+  phone: {
+    unreadCount: number;
+    messages: PhoneChatMessage[];
+    notifications: PhoneNotification[];
+  };
+  facultyBomb: {
+    triggered: boolean;
+    eventId: FacultyBombId | null;
+    resolved: boolean;
+    penaltyApplied: boolean;
+  };
 }
 
 const SAVE_STORAGE_KEY = 'group-project-exe:save-v1';
@@ -141,6 +177,7 @@ export class GameStateStore {
       runStatus: 'playing',
       actionsTaken: 0,
       lastEventActionIndex: 0,
+      lastDisasterActionIndex: 0,
       player: {
         hunger: 75,
         energy: 82,
@@ -184,7 +221,73 @@ export class GameStateStore {
       },
       talkedTo: new Set<string>(),
       seenEvents: [],
-      history: []
+      seenDisasters: [],
+      history: [],
+      quests: {
+        one_chai: { status: 'available', expiresAtTimeRemaining: 480 },
+        faculty_clarify: { status: 'available', expiresAtTimeRemaining: 460 }
+      },
+      phone: {
+        unreadCount: 2,
+        messages: [
+          {
+            id: 'init_1',
+            senderId: 'gamer',
+            channel: 'group',
+            clock: '21:00',
+            text: {
+              hinglish: 'bhai backend ka kya hua? kal kar lenge na?',
+              en: 'bro what is the plan for backend? we still have all night right?'
+            }
+          },
+          {
+            id: 'init_2',
+            senderId: 'loverboy',
+            channel: 'group',
+            clock: '21:01',
+            text: {
+              hinglish: 'presentation kaun bana raha hai? main intro slides dekh lunga.',
+              en: 'who is on slides? I can handle the pitch deck once we have notes.'
+            }
+          },
+          {
+            id: 'init_fac_1',
+            senderId: 'faculty',
+            channel: 'faculty',
+            clock: '20:45',
+            text: {
+              hinglish: 'Reminder: Final group project submission kal subah 09:00 AM sharp hai.',
+              en: 'Reminder: Final group project submission is tomorrow at 09:00 AM sharp.'
+            }
+          }
+        ],
+        notifications: [
+          {
+            id: 'notif_init_1',
+            kind: 'quest',
+            clock: '21:00',
+            text: {
+              hinglish: 'Naya side quest: Bro, Bas Ek Chai (Gamer)',
+              en: 'New side quest: Bro, Just One Chai (Gamer)'
+            }
+          },
+          {
+            id: 'notif_init_2',
+            kind: 'faculty',
+            clock: '20:45',
+            text: {
+              hinglish: 'Faculty notice: Submission 09:00 AM sharp.',
+              en: 'Faculty notice: Submission at 09:00 AM sharp.'
+            }
+          }
+        ]
+      },
+      facultyBomb: {
+        triggered: false,
+        eventId: null,
+        resolved: false,
+        penaltyApplied: false
+      }
     };
   }
 

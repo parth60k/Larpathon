@@ -94,6 +94,29 @@ async function holdKey(cdp, key, code, vk, ms) {
   await sleep(100);
 }
 
+async function walkUntil(cdp, key, code, vk, expr, maxMs = 8000) {
+  await cdp.send('Input.dispatchKeyEvent', {
+    type: 'keyDown',
+    key,
+    code,
+    windowsVirtualKeyCode: vk,
+    nativeVirtualKeyCode: vk
+  });
+  const start = Date.now();
+  while (Date.now() - start < maxMs) {
+    if (await cdp.evalJson(expr)) break;
+    await sleep(120);
+  }
+  await cdp.send('Input.dispatchKeyEvent', {
+    type: 'keyUp',
+    key,
+    code,
+    windowsVirtualKeyCode: vk,
+    nativeVirtualKeyCode: vk
+  });
+  await sleep(100);
+}
+
 try {
   const wsUrl = await waitForWsUrl();
   const ws = new WebSocket(wsUrl);
@@ -166,8 +189,8 @@ try {
   fs.writeFileSync(path.join(SCRATCH, 'redesign_hud_room.png'), Buffer.from(hudShot.data, 'base64'));
 
   // 4. Test Sleeping Sequence at Bed (248, 568)
-  await holdKey(cdp, 's', 'KeyS', 83, 1050);
-  await holdKey(cdp, 'a', 'KeyA', 65, 2600);
+  await walkUntil(cdp, 's', 'KeyS', 83, 'window.__GROUP_PROJECT_DEBUG__?.getPlayer()?.y >= 550');
+  await walkUntil(cdp, 'a', 'KeyA', 65, "Boolean(document.querySelector('.interaction-prompt') && !document.querySelector('.interaction-prompt').classList.contains('hidden'))");
   const beforeBed = await cdp.evalJson(`({
     player: window.__GROUP_PROJECT_DEBUG__?.getPlayer?.(),
     prompt: document.querySelector('.prompt-text')?.textContent,
@@ -191,12 +214,18 @@ try {
   if (!sleepSeq.visible) throw new Error('Sleeping sequence did not visibly play');
   const sleepShot = await cdp.send('Page.captureScreenshot', { format: 'png' });
   fs.writeFileSync(path.join(SCRATCH, 'redesign_sleeping.png'), Buffer.from(sleepShot.data, 'base64'));
-  await sleep(1700); // wait for sleep sequence to finish
+  for (let i = 0; i < 30; i++) {
+    if (await cdp.evalJson("document.querySelector('.cinematic-overlay')?.classList.contains('hidden')")) break;
+    await sleep(200);
+  }
 
   // 5. Test Eating Sequence at Phone & Snacks (758, 576)
-  await holdKey(cdp, 'd', 'KeyD', 68, 2500);
+  await walkUntil(cdp, 'w', 'KeyW', 87, 'window.__GROUP_PROJECT_DEBUG__?.getPlayer()?.y <= 535');
+  await walkUntil(cdp, 'd', 'KeyD', 68, "window.__GROUP_PROJECT_DEBUG__?.getPlayer()?.x >= 715 && !document.querySelector('.interaction-prompt')?.classList.contains('hidden')");
+  console.log('Before Snacks E:', JSON.stringify(await cdp.evalJson(`({ player: window.__GROUP_PROJECT_DEBUG__?.getPlayer?.(), prompt: document.querySelector('.prompt-text')?.textContent, activityOpen: !document.querySelector('.activity-overlay')?.classList.contains('hidden') })`)));
   await holdKey(cdp, 'e', 'KeyE', 69, 90);
   await sleep(250);
+  console.log('Snacks modal:', JSON.stringify(await cdp.evalJson(`({ title: document.querySelector('.activity-title')?.textContent, cards: document.querySelectorAll('.action-choice-card').length })`)));
   await cdp.evalJson("document.querySelectorAll('.action-choice-card')[1]?.click()");
   await sleep(550);
   const eatSeq = await cdp.evalJson(`({

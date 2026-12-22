@@ -28,6 +28,9 @@ export class MessScene extends Phaser.Scene {
   private activityOpen = false;
   private eventOpen = false;
   private settingsOpen = false;
+  private phoneOpen = false;
+  private disasterOpen = false;
+  private facultyBombOpen = false;
   private escKey!: Phaser.Input.Keyboard.Key;
 
   constructor() {
@@ -42,6 +45,9 @@ export class MessScene extends Phaser.Scene {
     this.activityOpen = false;
     this.eventOpen = false;
     this.settingsOpen = false;
+    this.phoneOpen = false;
+    this.disasterOpen = false;
+    this.facultyBombOpen = false;
 
     this.physics.world.setBounds(
       WALL_LEFT + 6,
@@ -141,7 +147,15 @@ export class MessScene extends Phaser.Scene {
   }
 
   private isLocked(): boolean {
-    return this.dialogueOpen || this.activityOpen || this.eventOpen || this.settingsOpen;
+    return (
+      this.dialogueOpen ||
+      this.activityOpen ||
+      this.eventOpen ||
+      this.settingsOpen ||
+      this.phoneOpen ||
+      this.disasterOpen ||
+      this.facultyBombOpen
+    );
   }
 
   private fitToViewport(w: number, h: number): void {
@@ -286,6 +300,30 @@ export class MessScene extends Phaser.Scene {
       }),
       gameBus.on('ui:close-settings', () => {
         this.settingsOpen = false;
+        this.syncLock();
+      }),
+      gameBus.on('phone:open', () => {
+        this.phoneOpen = true;
+        this.syncLock();
+      }),
+      gameBus.on('phone:close', () => {
+        this.phoneOpen = false;
+        this.syncLock();
+      }),
+      gameBus.on('disaster:open', () => {
+        this.disasterOpen = true;
+        this.syncLock();
+      }),
+      gameBus.on('disaster:close', () => {
+        this.disasterOpen = false;
+        this.syncLock();
+      }),
+      gameBus.on('faculty-bomb:open', () => {
+        this.facultyBombOpen = true;
+        this.syncLock();
+      }),
+      gameBus.on('faculty-bomb:close', () => {
+        this.facultyBombOpen = false;
         this.syncLock();
       }),
       gameBus.on('language:changed', (lang) => {

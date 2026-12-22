@@ -1,3 +1,5 @@
+import type { DisasterEventDefinition } from '../../data/events/disasterEvents';
+import type { FacultyBombDefinition } from '../../data/events/facultyBombs';
 import type { RandomEventDefinition } from '../../data/events/randomEvents';
 import type { InteractableId, Language, TeammateId } from '../../data/locales';
 import type { LocationId, RunStatus } from '../systems/GameState';
@@ -61,6 +63,12 @@ type EventMap = {
   'activity:close': void;
   'event:open': RandomEventDefinition;
   'event:close': void;
+  'disaster:open': DisasterEventDefinition;
+  'disaster:close': void;
+  'faculty-bomb:open': FacultyBombDefinition;
+  'faculty-bomb:close': void;
+  'phone:open': void;
+  'phone:close': void;
   'toast:show': string;
   'run:ended': RunStatus;
 };

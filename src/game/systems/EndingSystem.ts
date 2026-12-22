@@ -121,13 +121,20 @@ export function evaluateEnding(forceEndingId?: EndingId): EndingOutcome {
   const s = gameState.getState();
   const completion = getOverallProjectCompletion();
   const integrationDone = s.tasks.integration.progress >= 75;
+  const facultyPenalty = s.facultyBomb.penaltyApplied;
 
   let id: EndingId;
   if (forceEndingId) {
     id = forceEndingId;
-  } else if (completion >= 85 && integrationDone && s.team.coordination >= 55 && s.team.morale >= 50) {
+  } else if (
+    !facultyPenalty &&
+    completion >= 85 &&
+    integrationDone &&
+    s.team.coordination >= 55 &&
+    s.team.morale >= 50
+  ) {
     id = 'absolute_cinema';
-  } else if (completion >= 60) {
+  } else if (completion >= (facultyPenalty ? 75 : 60)) {
     id = 'barely_submitted';
   } else if (s.team.morale >= 65 && s.team.trust >= 60) {
     id = 'chai_fellowship';

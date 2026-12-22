@@ -27,8 +27,13 @@ export class HUDUI {
   private hungerMeter!: MeterRefs;
   private energyMeter!: MeterRefs;
 
+  private phoneBtnEl!: HTMLButtonElement;
+  private phoneLabelEl!: HTMLSpanElement;
+  private phoneBadgeEl!: HTMLSpanElement;
   private menuBtnEl!: HTMLButtonElement;
   private muteBtnEl!: HTMLButtonElement;
+  private isGameplayVisible = false;
+  private blockingOverlayCount = 0;
   private timeDeltaEl!: HTMLDivElement;
   private timeDeltaTimer?: number;
   private cueToastEl!: HTMLDivElement;
@@ -84,9 +89,21 @@ export class HUDUI {
     barsCol.append(hunger.el, energy.el);
     this.cornerPanel.append(topStats, barsCol);
 
-    // Subtle top-right Audio + Menu cluster
+    // Subtle top-right Phone + Audio + Menu cluster
     const topRight = document.createElement('div');
     topRight.className = 'indie-top-right ui-interactive';
+
+    this.phoneBtnEl = document.createElement('button');
+    this.phoneBtnEl.type = 'button';
+    this.phoneBtnEl.className = 'indie-menu-btn-inline indie-phone-btn';
+    this.phoneLabelEl = document.createElement('span');
+    this.phoneBadgeEl = document.createElement('span');
+    this.phoneBadgeEl.className = 'phone-unread-badge hidden';
+    this.phoneBtnEl.append(this.phoneLabelEl, this.phoneBadgeEl);
+    this.phoneBtnEl.addEventListener('click', () => {
+      this.phoneBtnEl.blur();
+      gameBus.emit('phone:open', undefined);
+    });
 
     this.muteBtnEl = document.createElement('button');
     this.muteBtnEl.type = 'button';
@@ -105,7 +122,7 @@ export class HUDUI {
       audioManager.playSfx('ui_click');
       gameBus.emit('ui:open-settings', undefined);
     });
-    topRight.append(this.muteBtnEl, this.menuBtnEl);
+    topRight.append(this.phoneBtnEl, this.muteBtnEl, this.menuBtnEl);
 
     // Compact animated time-deduction badge below corner HUD
     this.timeDeltaEl = document.createElement('div');
@@ -205,6 +222,8 @@ export class HUDUI {
 
   private bindEvents(): void {
     gameBus.on('scene:hostel-ready', () => {
+      this.isGameplayVisible = true;
+      this.blockingOverlayCount = 0;
       this.container.classList.remove('hidden');
       this.render();
       if (!onboarding.isComplete()) {
@@ -214,16 +233,52 @@ export class HUDUI {
     });
 
     gameBus.on('scene:location-ready', () => {
+      this.isGameplayVisible = true;
+      this.blockingOverlayCount = 0;
       this.container.classList.remove('hidden');
       this.render();
     });
 
     gameBus.on('scene:title-ready', () => {
+      this.isGameplayVisible = false;
+      this.blockingOverlayCount = 0;
       this.container.classList.add('hidden');
     });
 
     gameBus.on('scene:ending-ready', () => {
+      this.isGameplayVisible = false;
+      this.blockingOverlayCount = 0;
       this.container.classList.add('hidden');
+    });
+
+    const incLock = (): void => {
+      this.blockingOverlayCount += 1;
+    };
+    const decLock = (): void => {
+      this.blockingOverlayCount = Math.max(0, this.blockingOverlayCount - 1);
+    };
+    gameBus.on('dialogue:open', incLock);
+    gameBus.on('dialogue:close', decLock);
+    gameBus.on('activity:open', incLock);
+    gameBus.on('activity:close', decLock);
+    gameBus.on('event:open', incLock);
+    gameBus.on('event:close', decLock);
+    gameBus.on('disaster:open', incLock);
+    gameBus.on('disaster:close', decLock);
+    gameBus.on('faculty-bomb:open', incLock);
+    gameBus.on('faculty-bomb:close', decLock);
+    gameBus.on('ui:open-settings', incLock);
+    gameBus.on('ui:close-settings', decLock);
+    gameBus.on('phone:open', incLock);
+    gameBus.on('phone:close', decLock);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code !== 'KeyP' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (!this.isGameplayVisible || this.blockingOverlayCount > 0) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      e.preventDefault();
+      gameBus.emit('phone:open', undefined);
     });
 
     gameBus.on('language:changed', () => {
@@ -297,6 +352,11 @@ export class HUDUI {
     this.hungerWrapEl.classList.toggle('hidden', !showMeters);
     this.energyWrapEl.classList.toggle('hidden', !showMeters);
     this.cornerPanel.classList.toggle('hidden', !showDeadline && !showMeters);
+
+    this.phoneLabelEl.textContent = s.language === 'hinglish' ? 'Phone (P)' : 'Phone (P)';
+    const unread = s.phone.unreadCount;
+    this.phoneBadgeEl.textContent = unread > 9 ? '9+' : `${unread}`;
+    this.phoneBadgeEl.classList.toggle('hidden', unread <= 0);
 
     this.menuBtnEl.textContent = t.title.settingsButton;
     this.renderAudioButton();

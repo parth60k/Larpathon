@@ -5,6 +5,7 @@ import { Player, type PlayerInputDebugState } from '../entities/Player';
 import { Teammate, type TeammateId } from '../entities/Teammate';
 import { gameBus } from '../events/GameBus';
 import { InteractionManager } from '../interactions/InteractionManager';
+import { maybeTriggerDisaster, maybeTriggerFacultyBomb } from '../systems/ChaosSystem';
 import type { EndingId } from '../systems/EndingSystem';
 import { gameState } from '../systems/GameState';
 import { advanceTime } from '../systems/TimeSystem';
@@ -32,6 +33,9 @@ export class HostelScene extends Phaser.Scene {
   private activityOpen = false;
   private eventOpen = false;
   private settingsOpen = false;
+  private phoneOpen = false;
+  private disasterOpen = false;
+  private facultyBombOpen = false;
   private escKey!: Phaser.Input.Keyboard.Key;
 
   constructor() {
@@ -47,6 +51,9 @@ export class HostelScene extends Phaser.Scene {
     this.activityOpen = false;
     this.eventOpen = false;
     this.settingsOpen = false;
+    this.phoneOpen = false;
+    this.disasterOpen = false;
+    this.facultyBombOpen = false;
 
     this.physics.world.setBounds(
       WALL_LEFT + 6,
@@ -172,13 +179,24 @@ export class HostelScene extends Phaser.Scene {
         __GROUP_PROJECT_DEBUG__?: {
           getPlayer: () => PlayerInputDebugState;
           triggerEnding: (id?: EndingId) => void;
+          triggerDisaster: () => boolean;
+          triggerFacultyBomb: () => boolean;
+          setTimeRemaining: (mins: number) => void;
+          getState: () => ReturnType<typeof gameState.getState>;
         };
       }
     ).__GROUP_PROJECT_DEBUG__ = {
       getPlayer: () => this.player.getDebugState(),
       triggerEnding: (id?: EndingId) => {
         this.scene.start('EndingScene', { forceEndingId: id });
-      }
+      },
+      triggerDisaster: () => Boolean(maybeTriggerDisaster(true)),
+      triggerFacultyBomb: () => Boolean(maybeTriggerFacultyBomb(true)),
+      setTimeRemaining: (mins: number) => {
+        gameState.getState().timeRemaining = mins;
+        gameBus.emit('state:changed', undefined);
+      },
+      getState: () => gameState.getState()
     };
 
     gameBus.emit('scene:hostel-ready', undefined);
@@ -187,7 +205,15 @@ export class HostelScene extends Phaser.Scene {
   }
 
   private isAnyOverlayOpen(): boolean {
-    return this.dialogueOpen || this.activityOpen || this.eventOpen || this.settingsOpen;
+    return (
+      this.dialogueOpen ||
+      this.activityOpen ||
+      this.eventOpen ||
+      this.settingsOpen ||
+      this.phoneOpen ||
+      this.disasterOpen ||
+      this.facultyBombOpen
+    );
   }
 
   private fitRoomToViewport(viewWidth: number, viewHeight: number): void {
@@ -250,6 +276,30 @@ export class HostelScene extends Phaser.Scene {
       }),
       gameBus.on('ui:close-settings', () => {
         this.settingsOpen = false;
+        this.syncInputLock();
+      }),
+      gameBus.on('phone:open', () => {
+        this.phoneOpen = true;
+        this.syncInputLock();
+      }),
+      gameBus.on('phone:close', () => {
+        this.phoneOpen = false;
+        this.syncInputLock();
+      }),
+      gameBus.on('disaster:open', () => {
+        this.disasterOpen = true;
+        this.syncInputLock();
+      }),
+      gameBus.on('disaster:close', () => {
+        this.disasterOpen = false;
+        this.syncInputLock();
+      }),
+      gameBus.on('faculty-bomb:open', () => {
+        this.facultyBombOpen = true;
+        this.syncInputLock();
+      }),
+      gameBus.on('faculty-bomb:close', () => {
+        this.facultyBombOpen = false;
         this.syncInputLock();
       }),
       gameBus.on('language:changed', (lang) => {

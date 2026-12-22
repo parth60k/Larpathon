@@ -227,3 +227,11 @@ Initialized the Git repository connected to `https://github.com/parth60k/Larpath
 
 
 
+
+## Chaos, Side Quests, Phone System & Faculty Bomb Update
+
+- **Side Quest System (`src/data/quests/sideQuests.ts`, `src/game/systems/QuestSystem.ts`)**: Added 7 optional bilingual side quests (*Bro, Just One Chai*, *Missing Pendrive*, *Urgent Poster Bana De*, *Setup Fix Karna Hai*, *Faculty Ko Message Kar*, *Maggi Emergency*, *Find the Right PPT*) with expiry windows, single authoritative time deductions via `advanceTime()`, balanced stat/trust/task rewards, group chat reactions, and save persistence. Keeps 1–2 quests temptingly available at a time.
+- **Disaster Events (`src/data/events/disasterEvents.ts`, `src/game/systems/ChaosSystem.ts`, `src/ui/DisasterModal.ts`)**: Added 5 dramatic bilingual hostel/project disaster alerts (Wi-Fi blackout, wrong upload, PPT corruption, wrong group chat leak, task misunderstanding) with reduced-motion-safe full-screen editorial modals, real time/stat/task choices, and panic messages pushed to Group Chat.
+- **Phone System (`src/game/systems/PhoneSystem.ts`, `src/ui/PhoneUI.ts`, `src/ui/HUD.ts`)**: Added an illustrated smartphone overlay accessible from the top-right HUD button (with live unread badge) and the `P` keyboard shortcut in every explorable location (Hostel, Mess, Chai Tapri, Terrace). Includes 4 tabs: **Chat**, **Faculty**, **Updates** (live task board + chronological notifications), and **Quests**. Fully bilingual and persisted in saves.
+- **The Faculty Bomb (`src/data/events/facultyBombs.ts`, `src/game/systems/TimeSystem.ts`, `src/game/systems/EndingSystem.ts`)**: Added 4 last-minute faculty requirement bombs that trigger deterministically once per run when `timeRemaining <= 120`. Sends the official notice to the Phone Faculty tab and group chat panic first, displays the urgent Faculty modal, and applies `facultyBomb.penaltyApplied` to the final Classroom ending evaluation if ignored.
+- **Verification**: `npm run typecheck`, `npm run lint`, `npm run build`, `npm run test:wasd` (12/12), `npm run test:redesign` (6/6), `npm run test:polish` (6/6), and `npm run test:chaos` (13/13) all passed with 0 console errors.
