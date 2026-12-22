@@ -1,0 +1,47 @@
+import type { InteractableId, Language } from '../../data/locales';
+
+export interface ActivePromptPayload {
+  id: InteractableId;
+  kind: 'npc' | 'object';
+}
+
+type EventMap = {
+  'language:changed': Language;
+  'ui:start-game': void;
+  'ui:return-title': void;
+  'ui:open-settings': void;
+  'ui:close-settings': void;
+  'scene:hostel-ready': void;
+  'scene:title-ready': void;
+  'interaction:prompt': ActivePromptPayload | null;
+  'dialogue:open': InteractableId;
+  'dialogue:close': void;
+};
+
+type Listener<T> = (payload: T) => void;
+
+class TypedEventBus {
+  private listeners = new Map<keyof EventMap, Set<Listener<never>>>();
+
+  public on<K extends keyof EventMap>(event: K, listener: Listener<EventMap[K]>): () => void {
+    let bucket = this.listeners.get(event);
+    if (!bucket) {
+      bucket = new Set();
+      this.listeners.set(event, bucket);
+    }
+    bucket.add(listener as Listener<never>);
+    return () => {
+      bucket?.delete(listener as Listener<never>);
+    };
+  }
+
+  public emit<K extends keyof EventMap>(event: K, payload: EventMap[K]): void {
+    const bucket = this.listeners.get(event);
+    if (!bucket) return;
+    for (const listener of bucket) {
+      (listener as Listener<EventMap[K]>)(payload);
+    }
+  }
+}
+
+export const gameBus = new TypedEventBus();
