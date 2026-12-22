@@ -8,6 +8,15 @@ interface MovementKeys {
   d: Phaser.Input.Keyboard.Key;
 }
 
+export interface PlayerInputDebugState {
+  x: number;
+  y: number;
+  movementLocked: boolean;
+  pressedCodes: string[];
+  phaserWasd: { w: boolean; a: boolean; s: boolean; d: boolean };
+  phaserArrows: { up: boolean; left: boolean; down: boolean; right: boolean };
+}
+
 const MOVEMENT_CODES = new Set([
   'KeyW',
   'KeyA',
@@ -23,24 +32,23 @@ function normalizeMovementCode(event: KeyboardEvent): string | null {
   if (MOVEMENT_CODES.has(event.code)) {
     return event.code;
   }
-  switch (event.key) {
+  switch (event.key.toLowerCase()) {
     case 'w':
-    case 'W':
       return 'KeyW';
     case 'a':
-    case 'A':
       return 'KeyA';
     case 's':
-    case 'S':
       return 'KeyS';
     case 'd':
-    case 'D':
       return 'KeyD';
-    case 'ArrowUp':
-    case 'ArrowDown':
-    case 'ArrowLeft':
-    case 'ArrowRight':
-      return event.key;
+    case 'arrowup':
+      return 'ArrowUp';
+    case 'arrowdown':
+      return 'ArrowDown';
+    case 'arrowleft':
+      return 'ArrowLeft';
+    case 'arrowright':
+      return 'ArrowRight';
     default:
       return null;
   }
@@ -61,6 +69,7 @@ export class Player {
   private onKeyDown: (event: KeyboardEvent) => void;
   private onKeyUp: (event: KeyboardEvent) => void;
   private onWindowBlur: () => void;
+  private onVisibilityChange: () => void;
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
     this.sprite = scene.physics.add.sprite(x, y, CHARACTERS.player.textureKey);
@@ -79,26 +88,29 @@ export class Player {
     this.keyboard = keyboard;
     this.keyboard.enabled = true;
 
+    // Enable capture on both Arrow keys and WASD so browser shortcuts never steal WASD
     this.cursors = keyboard.createCursorKeys();
     this.wasd = {
-      w: keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W, false),
-      a: keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A, false),
-      s: keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.S, false),
-      d: keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D, false)
+      w: keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W, true),
+      a: keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A, true),
+      s: keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.S, true),
+      d: keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D, true)
     };
 
-    // Direct window key tracker ensures WASD & arrows work regardless of canvas focus,
-    // Caps Lock, or Phaser capture edge cases.
+    // Capture-phase window key tracker handles event.code + case-insensitive event.key
+    // so WASD works under Caps Lock, Shift, non-Latin IME, or focus quirks.
     this.onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable)
+      ) {
         return;
       }
       const code = normalizeMovementCode(event);
       if (!code) return;
-      if (code.startsWith('Arrow')) {
-        event.preventDefault();
-      }
       this.pressedCodes.add(code);
     };
 
@@ -113,11 +125,39 @@ export class Player {
       this.clearInputState();
     };
 
-    window.addEventListener('keydown', this.onKeyDown);
-    window.addEventListener('keyup', this.onKeyUp);
+    this.onVisibilityChange = () => {
+      if (document.hidden) {
+        this.clearInputState();
+      }
+    };
+
+    window.addEventListener('keydown', this.onKeyDown, { capture: true });
+    window.addEventListener('keyup', this.onKeyUp, { capture: true });
     window.addEventListener('blur', this.onWindowBlur);
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
 
     this.updateDepth();
+  }
+
+  public getDebugState(): PlayerInputDebugState {
+    return {
+      x: Math.round(this.sprite.x),
+      y: Math.round(this.sprite.y),
+      movementLocked: this.movementLocked,
+      pressedCodes: Array.from(this.pressedCodes),
+      phaserWasd: {
+        w: this.wasd.w.isDown,
+        a: this.wasd.a.isDown,
+        s: this.wasd.s.isDown,
+        d: this.wasd.d.isDown
+      },
+      phaserArrows: {
+        up: this.cursors.up.isDown,
+        left: this.cursors.left.isDown,
+        down: this.cursors.down.isDown,
+        right: this.cursors.right.isDown
+      }
+    };
   }
 
   public clearInputState(): void {
@@ -209,9 +249,10 @@ export class Player {
   }
 
   public destroy(): void {
-    window.removeEventListener('keydown', this.onKeyDown);
-    window.removeEventListener('keyup', this.onKeyUp);
+    window.removeEventListener('keydown', this.onKeyDown, { capture: true });
+    window.removeEventListener('keyup', this.onKeyUp, { capture: true });
     window.removeEventListener('blur', this.onWindowBlur);
+    document.removeEventListener('visibilitychange', this.onVisibilityChange);
     this.pressedCodes.clear();
   }
 }

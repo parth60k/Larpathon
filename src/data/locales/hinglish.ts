@@ -12,23 +12,29 @@ export const hinglishLocale: LocaleDictionary = {
     gameName: 'GROUP PROJECT.exe',
     tagline: 'Chaar teammates. Ek deadline. Zero coordination.',
     premise:
-      'Tum ho group ke Academic Weapon. Kal subah submission hai, aur tumhare teenon teammates apne hi zone mein hain.',
+      'Tum ho group ke Academic Weapon. Kal subah 9 baje submission hai — tasks baanto, apna energy aur focus sambhalo, aur team ko bikharne mat do.',
     languageHeading: 'Language chuno',
     languageHint: 'Baad mein settings se kabhi bhi badal sakte ho.',
     startButton: 'Hostel Room mein ghuso',
-    controlsSummary: 'WASD / Arrows: Chalo  •  E / Space: Baat karo  •  Esc: Menu',
-    phaseBadge: 'Phase 1 Visual Prototype • Placeholder Art'
+    controlsSummary: 'WASD / Arrows: Chalo  •  E / Space: Interact  •  Esc: Menu',
+    phaseBadge: 'Phase 2 Core Gameplay • Local Authored Build'
   },
   hud: {
-    locationHostel: 'Hostel Room 204',
+    locationHostel: 'Room 204',
     deadlineLabel: 'Deadline',
-    deadlinePlaceholderValue: '12h 00m bache hain',
     progressLabel: 'Project',
-    controlsHint: 'WASD / Arrows se chalo • E / Space se interact karo',
+    hungerLabel: 'Bhookh',
+    energyLabel: 'Energy',
+    focusLabel: 'Focus',
+    moraleLabel: 'Morale',
+    trustLabel: 'Trust',
+    coordinationLabel: 'Coord',
+    stimulationLabel: 'Dopamine',
+    controlsHint: 'WASD / Arrows: Chalo • E / Space: Interact • Esc: Settings',
     languageButton: 'Bhasha',
     menuButton: 'Title',
-    placeholderTag: 'Placeholder Art',
-    talkedCounter: 'Teammates se baat hui'
+    hoursShort: 'h',
+    minsShort: 'm'
   },
   settings: {
     heading: 'Language & Settings',
@@ -40,18 +46,90 @@ export const hinglishLocale: LocaleDictionary = {
   interaction: {
     promptPrefix: 'E / Space',
     talkTo: 'Se baat karo:',
-    checkObject: 'Check karo:'
+    checkObject: 'Use karo:'
   },
   dialogue: {
     nextButton: 'Aage',
     closeButton: 'Theek hai',
-    hint: 'E / Space: Aage  •  Esc: Band karo',
+    hint: 'Choice chuno ya Esc dabao band karne ke liye',
+    assignHeading: 'Task assign karo',
+    unassignedLabel: 'Abhi koi task nahi',
+    currentTaskPrefix: 'Kaam:',
+    choiceLabels: {
+      motivate: 'Motivate karo',
+      roast: 'Halka roast karo',
+      pressure: 'Deadline pressure do',
+      support: 'Support / Negotiate karo'
+    },
     moodLabels: {
       happy: 'Mast mood',
       neutral: 'Normal',
-      irritated: 'Thoda chidha hua',
+      irritated: 'Chidha hua',
+      burnt_out: 'Burnt out',
       playful: 'Masti mein',
       thoughtful: 'Deep mode'
+    }
+  },
+  activities: {
+    laptopHeading: 'Project Board — Laptop',
+    laptopSubheading: 'Milestones complete karo, dependencies dhyan rakho, aur teammates ko kaam do.',
+    workButton: 'Khud kaam karo (45m)',
+    lockedLabel: 'Locked',
+    completeLabel: 'Done!',
+    bestFitLabel: 'Best fit:',
+    assignedPrefix: 'Assigned:',
+    assignButton: 'Assign',
+    bedHeading: 'Hostel Bed — Aaram',
+    bedSubheading: 'Thoda rest lene se work speed wapas aati hai, par clock chalti rahegi.',
+    napTitle: 'Power Nap (40m)',
+    napDesc: '+32 Energy, +12 Focus, -8 Bhookh',
+    stretchTitle: 'Stretch & Paani Break (15m)',
+    stretchDesc: '+12 Energy, +8 Morale, -3 Bhookh',
+    phoneHeading: 'Phone & Midnight Snacks',
+    phoneSubheading: 'Thoda chill ya pet pooja — par reels mein zyada mat phansna.',
+    scrollTitle: 'Reels Scroll Karo (20m)',
+    scrollDesc: '+22 Dopamine, +7 Morale, -12 Focus',
+    maggiTitle: '2-Min Maggi & Snacks (15m)',
+    maggiDesc: '+30 Bhookh, +8 Energy, +5 Morale',
+    closeButton: 'Band karo',
+    eventBadge: 'Hostel Event!',
+    runCompleteHeading: 'Project 100% Ready — Time Pe Submit!',
+    deadlineMissedHeading: 'Subah 9 Baj Gaye — Deadline Khatam!',
+    runSummaryProject: 'Project Completion',
+    runSummaryTime: 'Bacha Hua Time',
+    runSummaryMorale: 'Team Morale',
+    playAgainButton: 'Naya Run Shuru Karo'
+  },
+  tasks: {
+    research: {
+      title: 'Research & Requirements',
+      shortTitle: 'Research',
+      description: 'Problem statement, architecture notes aur rubric points set karo.',
+      dependencyHint: 'Start se hi unlocked'
+    },
+    backend: {
+      title: 'Backend & Database',
+      shortTitle: 'Backend',
+      description: 'API routes, schema aur core logic banana.',
+      dependencyHint: 'Research >= 50% chahiye'
+    },
+    frontend: {
+      title: 'Frontend & UI',
+      shortTitle: 'Frontend',
+      description: 'Screens, layout aur smooth user flow build karna.',
+      dependencyHint: 'Research >= 50% chahiye'
+    },
+    presentation: {
+      title: 'Presentation & Docs',
+      shortTitle: 'PPT & Docs',
+      description: 'Slides, report aur viva pitch ready karna.',
+      dependencyHint: 'Parallel mein chal sakta hai'
+    },
+    integration: {
+      title: 'Integration & Final Testing',
+      shortTitle: 'Integration',
+      description: 'Sab merge karke bugs fix karna aur demo test karna.',
+      dependencyHint: 'Backend >= 75% aur Frontend >= 75% chahiye'
     }
   },
   characters: {
@@ -79,6 +157,7 @@ export const hinglishLocale: LocaleDictionary = {
   objects: {
     laptop: 'Study Desk & Laptop',
     door: 'Hostel Corridor Door',
-    bed: 'Hostel Bed'
+    bed: 'Hostel Bed',
+    phone: 'Phone & Snacks Corner'
   }
 };

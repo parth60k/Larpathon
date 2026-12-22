@@ -2,7 +2,20 @@ export type Language = 'hinglish' | 'en';
 
 export type CharacterId = 'player' | 'gamer' | 'loverboy' | 'vibeManager';
 
-export type InteractableId = 'gamer' | 'loverboy' | 'vibeManager' | 'laptop' | 'door' | 'bed';
+export type TeammateId = 'gamer' | 'loverboy' | 'vibeManager';
+
+export type InteractableId =
+  | 'gamer'
+  | 'loverboy'
+  | 'vibeManager'
+  | 'laptop'
+  | 'door'
+  | 'bed'
+  | 'phone';
+
+export type TaskId = 'research' | 'backend' | 'frontend' | 'presentation' | 'integration';
+
+export type ChoiceStyle = 'motivate' | 'roast' | 'pressure' | 'support';
 
 export interface LocaleDictionary {
   meta: {
@@ -25,13 +38,19 @@ export interface LocaleDictionary {
   hud: {
     locationHostel: string;
     deadlineLabel: string;
-    deadlinePlaceholderValue: string;
     progressLabel: string;
+    hungerLabel: string;
+    energyLabel: string;
+    focusLabel: string;
+    moraleLabel: string;
+    trustLabel: string;
+    coordinationLabel: string;
+    stimulationLabel: string;
     controlsHint: string;
     languageButton: string;
     menuButton: string;
-    placeholderTag: string;
-    talkedCounter: string;
+    hoursShort: string;
+    minsShort: string;
   };
   settings: {
     heading: string;
@@ -49,14 +68,58 @@ export interface LocaleDictionary {
     nextButton: string;
     closeButton: string;
     hint: string;
+    assignHeading: string;
+    unassignedLabel: string;
+    currentTaskPrefix: string;
+    choiceLabels: Record<ChoiceStyle, string>;
     moodLabels: {
       happy: string;
       neutral: string;
       irritated: string;
+      burnt_out: string;
       playful: string;
       thoughtful: string;
     };
   };
+  activities: {
+    laptopHeading: string;
+    laptopSubheading: string;
+    workButton: string;
+    lockedLabel: string;
+    completeLabel: string;
+    bestFitLabel: string;
+    assignedPrefix: string;
+    assignButton: string;
+    bedHeading: string;
+    bedSubheading: string;
+    napTitle: string;
+    napDesc: string;
+    stretchTitle: string;
+    stretchDesc: string;
+    phoneHeading: string;
+    phoneSubheading: string;
+    scrollTitle: string;
+    scrollDesc: string;
+    maggiTitle: string;
+    maggiDesc: string;
+    closeButton: string;
+    eventBadge: string;
+    runCompleteHeading: string;
+    deadlineMissedHeading: string;
+    runSummaryProject: string;
+    runSummaryTime: string;
+    runSummaryMorale: string;
+    playAgainButton: string;
+  };
+  tasks: Record<
+    TaskId,
+    {
+      title: string;
+      shortTitle: string;
+      description: string;
+      dependencyHint: string;
+    }
+  >;
   characters: Record<
     CharacterId,
     {
@@ -69,5 +132,6 @@ export interface LocaleDictionary {
     laptop: string;
     door: string;
     bed: string;
+    phone: string;
   };
 }

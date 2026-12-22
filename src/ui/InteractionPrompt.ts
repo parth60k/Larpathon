@@ -23,7 +23,12 @@ export class InteractionPromptUI {
     this.button.append(this.keyEl, this.textEl);
     this.button.addEventListener('click', () => {
       if (this.activePrompt && !this.suppressed) {
-        gameBus.emit('dialogue:open', this.activePrompt.id);
+        const id = this.activePrompt.id;
+        if (id === 'laptop' || id === 'bed' || id === 'phone') {
+          gameBus.emit('activity:open', id);
+        } else {
+          gameBus.emit('dialogue:open', id);
+        }
       }
     });
 
@@ -43,6 +48,26 @@ export class InteractionPromptUI {
     });
 
     gameBus.on('dialogue:close', () => {
+      this.suppressed = false;
+      this.render();
+    });
+
+    gameBus.on('activity:open', () => {
+      this.suppressed = true;
+      this.render();
+    });
+
+    gameBus.on('activity:close', () => {
+      this.suppressed = false;
+      this.render();
+    });
+
+    gameBus.on('event:open', () => {
+      this.suppressed = true;
+      this.render();
+    });
+
+    gameBus.on('event:close', () => {
       this.suppressed = false;
       this.render();
     });

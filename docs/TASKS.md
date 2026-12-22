@@ -23,15 +23,15 @@
 
 **Exit criteria:** player can move around the hostel and interact with each teammate in both languages.
 
-## Phase 2 — Core gameplay
-- [ ] Central game state and deterministic systems.
-- [ ] Player meters and team morale/trust/coordination.
-- [ ] Five project milestones and dependencies.
-- [ ] Teammate assignment and skill bonuses.
-- [ ] Work/rest/phone actions.
-- [ ] Countdown and action time costs.
-- [ ] Choice effects and recurring callback history.
-- [ ] At least 10 random events in both languages.
+## Phase 2 — Core gameplay (completed)
+- [x] Central game state and deterministic systems.
+- [x] Player meters and team morale/trust/coordination.
+- [x] Five project milestones and dependencies.
+- [x] Teammate assignment and skill bonuses.
+- [x] Work/rest/phone actions.
+- [x] Countdown and action time costs.
+- [x] Choice effects and recurring callback history.
+- [x] At least 10 random events in both languages.
 
 **Exit criteria:** a complete run can be played using local authored content with no AI.
 

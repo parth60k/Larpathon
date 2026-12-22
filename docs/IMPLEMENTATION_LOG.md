@@ -94,4 +94,33 @@ Initialized the Git repository connected to `https://github.com/parth60k/Larpath
 - Explicitly enabled and reset Phaser's keyboard plugin in `HostelScene.create()` and wired `TitleScene.requestStartBeforeReady()` so early clicks on Start seamlessly transition into `HostelScene`.
 - Verified in headless Chrome (`1366×768`): immediate canvas focus (`activeTag: CANVAS`, `tabIndex: 0`), diagonal WASD (`S+D`), Arrow keys (`ArrowLeft`, `ArrowUp`), furniture collision at Study Desk, interaction prompt (`[E / Space]`), `Esc` settings toggle, and `0` console errors.
 
+---
+
+## 2026-12-22 — WASD Fix + Cozy Hostel Atmosphere + Phase 2 Core Gameplay
+
+### Priority 1 — WASD Input Fix & Automated Test
+- **Root Cause**: `keyboard.addKey(W/A/S/D, false)` disabled Phaser capture on WASD (unlike Arrow keys which captured by default), and the window fallback listener was bubble-phase without `visibilitychange` cleanup.
+- **Fix**: Enabled Phaser capture on `W/A/S/D`, moved the `event.code` + case-insensitive `event.key` listener to capture phase on `window`, added `visibilitychange` reset, and added a read-only `__GROUP_PROJECT_DEBUG__` hook for automated verification.
+- **Automated Test**: Added `scripts/test-wasd.mjs` (`npm run test:wasd`), testing all 12 individual keys (`w`, `s`, `a`, `d`, `W`, `S`, `A`, `D`, `ArrowUp`, `ArrowDown`, `ArrowLeft`, `ArrowRight`) against actual player displacement — **12/12 PASS, 0 console errors**.
+
+### Priority 2 — Cozy Boys' Hostel Atmosphere
+- Added draped warm twinkling fairy lights along the top wall, layered sunset sky + golden-peach sunlight shafts, warm ambient evening tint, polaroid friend photos, retro poster, wall clock, hanging cap/towel.
+- Added dedicated Gaming Corner (`prop_gaming_setup`) with subtle RGB LED glow, controller, headphones, and soda can beside Gamer.
+- Added slouchy Beanbag (`prop_beanbag`), floor cushions, Bluetooth speaker & Phone crate (`prop_speaker_crate`), Maggi-style yellow noodle packets, snacks, extra bottles, and messier rumpled beds while keeping walkways spacious.
+
+### Priority 3 — Phase 2 Core Gameplay
+- **Deterministic Systems**: `GameState.ts`, `StatSystem.ts`, `TimeSystem.ts`, `TaskSystem.ts`, `EventSystem.ts`.
+- **5 Milestones & Dependencies**: Research & Requirements (Vibe Manager best fit), Backend & Database (Gamer best fit, requires Research ≥ 50%), Frontend & UI (Player best fit, requires Research ≥ 50%), Presentation & Docs (Loverboy best fit), Integration & Final Testing (requires Backend ≥ 75% and Frontend ≥ 75%).
+- **Teammate Choices & Assignment**: `DialoguePanel.ts` with Motivate, Roast, Pressure, and Support choices, recurring callback lines from `history`, and inline task assignment.
+- **Activities & Random Events**: `ActivityPanel.ts` (Laptop Project Board, Bed Power Nap/Stretch, Phone Reels/Maggi, Run Summary/Replay) and `EventModal.ts` backed by 12 bilingual random events in `src/data/events/randomEvents.ts`.
+- **HUD**: Compact illustrated top bar showing Room 204, Deadline countdown, Project %, Hunger, Energy, Focus, Morale, toast feedback, and Language/Title controls.
+
+### Verification
+- `npm run typecheck`: Passed (0 errors).
+- `npm run lint`: Passed (0 errors/warnings).
+- `npm run build`: Passed (`dist/` built cleanly).
+- `npm run test:wasd`: Passed 12/12 individual key movement checks (`w/a/s/d`, `W/A/S/D`, Arrows) with 0 console errors.
+- End-to-end Phase 2 browser verification: Verified redesigned hostel room, Laptop Project Board (5 milestones, dependency locks, teammate assignment, personal work updating deadline `12h 00m → 11h 15m` and project `5% → 19%`), Phone/Snacks interaction, and 0 console errors.
+
+
 

@@ -2,7 +2,15 @@ import { enLocale } from './en';
 import { hinglishLocale } from './hinglish';
 import type { Language, LocaleDictionary } from './types';
 
-export type { CharacterId, InteractableId, Language, LocaleDictionary } from './types';
+export type {
+  CharacterId,
+  ChoiceStyle,
+  InteractableId,
+  Language,
+  LocaleDictionary,
+  TaskId,
+  TeammateId
+} from './types';
 
 const STORAGE_KEY = 'group-project-exe:language';
 const DEFAULT_LANGUAGE: Language = 'hinglish';

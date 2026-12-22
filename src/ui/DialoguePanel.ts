@@ -1,8 +1,21 @@
 import { CHARACTERS } from '../data/characters';
-import { PHASE1_DIALOGUES, type DialogueBeat } from '../data/dialogue/phase1Dialogue';
-import { getLocale, type InteractableId } from '../data/locales';
+import { DOOR_TEASER_TEXT, TEAMMATE_DIALOGUES } from '../data/dialogue/phase2Dialogue';
+import {
+  getLocale,
+  type ChoiceStyle,
+  type InteractableId,
+  type TaskId,
+  type TeammateId
+} from '../data/locales';
+import { TASK_ORDER } from '../data/tasks';
 import { gameBus } from '../game/events/GameBus';
+import { maybeTriggerRandomEvent } from '../game/systems/EventSystem';
 import { gameState } from '../game/systems/GameState';
+import { adjustTeammateStats, applyStatEffects } from '../game/systems/StatSystem';
+import { addTaskProgress, assignTeammateToTask, syncTaskStatuses } from '../game/systems/TaskSystem';
+import { advanceTime } from '../game/systems/TimeSystem';
+
+const CHOICE_ORDER: ChoiceStyle[] = ['motivate', 'roast', 'pressure', 'support'];
 
 export class DialoguePanelUI {
   private wrapper: HTMLDivElement;
@@ -11,13 +24,16 @@ export class DialoguePanelUI {
   private speakerRoleEl: HTMLSpanElement;
   private moodPillEl: HTMLSpanElement;
   private textEl: HTMLParagraphElement;
+  private choicesRowEl: HTMLDivElement;
+  private assignSectionEl: HTMLDivElement;
+  private assignHeadingEl: HTMLSpanElement;
+  private assignButtonsEl: HTMLDivElement;
   private hintEl: HTMLSpanElement;
-  private progressEl: HTMLSpanElement;
-  private actionBtnEl: HTMLButtonElement;
+  private closeBtnEl: HTMLButtonElement;
 
   private activeId: InteractableId | null = null;
-  private beats: DialogueBeat[] = [];
-  private beatIndex = 0;
+  private currentReply: Record<'hinglish' | 'en', string> | null = null;
+  private choiceMade = false;
   private openedAt = 0;
 
   constructor(root: HTMLElement) {
@@ -56,31 +72,34 @@ export class DialoguePanelUI {
     this.textEl = document.createElement('p');
     this.textEl.className = 'dialogue-text';
 
+    this.choicesRowEl = document.createElement('div');
+    this.choicesRowEl.className = 'dialogue-choices';
+
+    this.assignSectionEl = document.createElement('div');
+    this.assignSectionEl.className = 'dialogue-assign';
+    this.assignHeadingEl = document.createElement('span');
+    this.assignHeadingEl.className = 'assign-heading';
+    this.assignButtonsEl = document.createElement('div');
+    this.assignButtonsEl.className = 'assign-buttons';
+    this.assignSectionEl.append(this.assignHeadingEl, this.assignButtonsEl);
+
     const footer = document.createElement('div');
     footer.className = 'dialogue-footer';
 
     this.hintEl = document.createElement('span');
     this.hintEl.className = 'dialogue-hint';
 
-    const rightFooter = document.createElement('div');
-    rightFooter.style.display = 'flex';
-    rightFooter.style.alignItems = 'center';
-    rightFooter.style.gap = '12px';
-
-    this.progressEl = document.createElement('span');
-    this.progressEl.className = 'dialogue-progress';
-
-    this.actionBtnEl = document.createElement('button');
-    this.actionBtnEl.type = 'button';
-    this.actionBtnEl.className = 'btn btn-primary btn-sm';
-    this.actionBtnEl.addEventListener('click', () => {
-      this.advance();
+    this.closeBtnEl = document.createElement('button');
+    this.closeBtnEl.type = 'button';
+    this.closeBtnEl.className = 'btn btn-primary btn-sm';
+    this.closeBtnEl.addEventListener('click', () => {
+      this.closeBtnEl.blur();
+      this.close();
     });
 
-    rightFooter.append(this.progressEl, this.actionBtnEl);
-    footer.append(this.hintEl, rightFooter);
+    footer.append(this.hintEl, this.closeBtnEl);
 
-    box.append(header, this.textEl, footer);
+    box.append(header, this.textEl, this.choicesRowEl, this.assignSectionEl, footer);
     this.wrapper.appendChild(box);
     root.appendChild(this.wrapper);
 
@@ -98,6 +117,12 @@ export class DialoguePanelUI {
       }
     });
 
+    gameBus.on('state:changed', () => {
+      if (this.activeId) {
+        this.render();
+      }
+    });
+
     gameBus.on('scene:title-ready', () => {
       this.close(false);
     });
@@ -108,68 +133,188 @@ export class DialoguePanelUI {
       if (event.key === 'Escape') {
         event.preventDefault();
         this.close();
-      } else if (event.key === 'e' || event.key === 'E' || event.key === ' ' || event.key === 'Enter') {
+      } else if (
+        (this.choiceMade || this.activeId === 'door') &&
+        (event.key === 'e' || event.key === 'E' || event.key === ' ' || event.key === 'Enter')
+      ) {
         event.preventDefault();
-        this.advance();
+        this.close();
       }
     });
   }
 
-  public open(id: InteractableId): void {
-    const pack = PHASE1_DIALOGUES[id];
-    if (!pack || pack.beats.length === 0) return;
+  private isTeammate(id: InteractableId): id is TeammateId {
+    return id === 'gamer' || id === 'loverboy' || id === 'vibeManager';
+  }
 
+  public open(id: InteractableId): void {
     this.activeId = id;
-    this.beats = pack.beats;
-    this.beatIndex = 0;
+    this.currentReply = null;
+    this.choiceMade = false;
     this.openedAt = performance.now();
     gameState.markTalkedTo(id);
+    syncTaskStatuses();
 
     this.wrapper.classList.remove('hidden');
     this.render();
   }
 
-  public advance(): void {
-    if (!this.activeId) return;
-    if (this.beatIndex + 1 < this.beats.length) {
-      this.beatIndex += 1;
-      this.render();
-    } else {
-      this.close();
-    }
-  }
-
   public close(emitEvent = true): void {
     if (!this.activeId) return;
+    const shouldCheckEvent = this.choiceMade;
     this.activeId = null;
-    this.beats = [];
-    this.beatIndex = 0;
+    this.currentReply = null;
+    this.choiceMade = false;
     this.wrapper.classList.add('hidden');
     if (emitEvent) {
       gameBus.emit('dialogue:close', undefined);
+      if (shouldCheckEvent) {
+        maybeTriggerRandomEvent();
+      }
     }
   }
 
-  private render(): void {
-    const beat = this.beats[this.beatIndex];
-    if (!beat) return;
+  private handleChoice(teammateId: TeammateId, style: ChoiceStyle): void {
+    if (this.choiceMade) return;
+    const cfg = TEAMMATE_DIALOGUES[teammateId];
+    const outcome = cfg.choices[style];
+
+    this.choiceMade = true;
+    this.currentReply = outcome.reply;
+
+    applyStatEffects(outcome.effects);
+    adjustTeammateStats(teammateId, outcome.teammateEnergyDelta, outcome.teammateTrustDelta);
+
+    const tm = gameState.getState().teammates[teammateId];
+    let bonusGained = 0;
+    if (tm.assignedTaskId && outcome.bonusProgressOnAssignedTask) {
+      bonusGained = addTaskProgress(tm.assignedTaskId, outcome.bonusProgressOnAssignedTask);
+    }
+
+    advanceTime(outcome.effects.timeCost ?? 15);
 
     const lang = gameState.getLanguage();
     const t = getLocale(lang);
-    const charMeta = t.characters[beat.speakerId];
-    const charDef = CHARACTERS[beat.speakerId];
+    const taskNote =
+      bonusGained > 0 && tm.assignedTaskId
+        ? ` • ${t.tasks[tm.assignedTaskId].shortTitle} +${bonusGained}%`
+        : '';
+    gameBus.emit('toast:show', `${t.characters[teammateId].name}: ${t.dialogue.choiceLabels[style]}${taskNote}`);
+
+    this.render();
+  }
+
+  private handleAssign(teammateId: TeammateId, taskId: TaskId): void {
+    const { fitQuality } = assignTeammateToTask(teammateId, taskId);
+    const lang = gameState.getLanguage();
+    const t = getLocale(lang);
+    const fitNote =
+      fitQuality === 'best'
+        ? lang === 'hinglish'
+          ? ' (Best match!)'
+          : ' (Best fit!)'
+        : fitQuality === 'mismatch'
+          ? lang === 'hinglish'
+            ? ' (Thoda slow hoga)'
+            : ' (Not their strong suit)'
+          : '';
+    gameBus.emit(
+      'toast:show',
+      `${t.characters[teammateId].name} → ${t.tasks[taskId].shortTitle}${fitNote}`
+    );
+    this.render();
+  }
+
+  private getOpeningLine(teammateId: TeammateId): string {
+    const s = gameState.getState();
+    const lang = s.language;
+    const cfg = TEAMMATE_DIALOGUES[teammateId];
+
+    // Prefer a recent recurring callback line if available
+    for (let i = s.history.length - 1; i >= 0; i -= 1) {
+      const flag = s.history[i];
+      if (cfg.callbackLines[flag]) {
+        return cfg.callbackLines[flag][lang];
+      }
+    }
+    return cfg.greetings[s.teammates[teammateId].mood][lang];
+  }
+
+  private render(): void {
+    if (!this.activeId) return;
+    const s = gameState.getState();
+    const lang = s.language;
+    const t = getLocale(lang);
+
+    if (!this.isTeammate(this.activeId)) {
+      // Corridor Door teaser
+      this.speakerDotEl.style.backgroundColor = CHARACTERS.player.accentColor;
+      this.speakerNameEl.textContent = t.objects.door;
+      this.speakerRoleEl.textContent = '';
+      this.moodPillEl.textContent = 'Phase 3';
+      this.textEl.textContent = DOOR_TEASER_TEXT[lang];
+      this.choicesRowEl.replaceChildren();
+      this.assignSectionEl.classList.add('hidden');
+      this.hintEl.textContent = t.dialogue.hint;
+      this.closeBtnEl.textContent = t.dialogue.closeButton;
+      return;
+    }
+
+    const teammateId = this.activeId;
+    const tm = s.teammates[teammateId];
+    const charMeta = t.characters[teammateId];
+    const charDef = CHARACTERS[teammateId];
 
     this.speakerDotEl.style.backgroundColor = charDef.accentColor;
     this.speakerNameEl.textContent = charMeta.name;
-    this.speakerRoleEl.textContent = `· ${charMeta.role}`;
-    this.moodPillEl.textContent = t.dialogue.moodLabels[beat.mood];
+    const assignedText = tm.assignedTaskId
+      ? `${t.dialogue.currentTaskPrefix} ${t.tasks[tm.assignedTaskId].shortTitle}`
+      : t.dialogue.unassignedLabel;
+    this.speakerRoleEl.textContent = `· ${charMeta.role} · ${assignedText}`;
+    this.moodPillEl.textContent = `${t.dialogue.moodLabels[tm.mood]} · ⚡${tm.energy}`;
 
-    // Render dialogue strictly as plain text (never HTML)
-    this.textEl.textContent = beat.text[lang];
+    // Plain-text rendering only
+    this.textEl.textContent = this.currentReply
+      ? this.currentReply[lang]
+      : this.getOpeningLine(teammateId);
+
+    // 4 choice buttons (Motivate / Roast / Pressure / Support)
+    this.choicesRowEl.replaceChildren();
+    if (!this.choiceMade) {
+      for (const style of CHOICE_ORDER) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `btn btn-sm choice-btn choice-${style}`;
+        btn.textContent = t.dialogue.choiceLabels[style];
+        btn.addEventListener('click', () => {
+          btn.blur();
+          this.handleChoice(teammateId, style);
+        });
+        this.choicesRowEl.appendChild(btn);
+      }
+    }
+
+    // Quick task assignment buttons for unlocked, incomplete tasks
+    this.assignSectionEl.classList.remove('hidden');
+    this.assignHeadingEl.textContent = t.dialogue.assignHeading;
+    this.assignButtonsEl.replaceChildren();
+
+    for (const taskId of TASK_ORDER) {
+      const taskState = s.tasks[taskId];
+      if (taskState.status === 'locked' || taskState.status === 'complete') continue;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isCurrent = tm.assignedTaskId === taskId;
+      btn.className = `btn btn-sm assign-pill${isCurrent ? ' active' : ''}`;
+      btn.textContent = `${t.tasks[taskId].shortTitle} (${taskState.progress}%)`;
+      btn.addEventListener('click', () => {
+        btn.blur();
+        this.handleAssign(teammateId, taskId);
+      });
+      this.assignButtonsEl.appendChild(btn);
+    }
+
     this.hintEl.textContent = t.dialogue.hint;
-    this.progressEl.textContent = `${this.beatIndex + 1} / ${this.beats.length}`;
-
-    const isLast = this.beatIndex + 1 >= this.beats.length;
-    this.actionBtnEl.textContent = isLast ? t.dialogue.closeButton : t.dialogue.nextButton;
+    this.closeBtnEl.textContent = t.dialogue.closeButton;
   }
 }

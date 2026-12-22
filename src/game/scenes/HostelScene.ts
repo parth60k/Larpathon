@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { CHARACTERS } from '../../data/characters';
-import { Player } from '../entities/Player';
+import { Player, type PlayerInputDebugState } from '../entities/Player';
 import { Teammate, type TeammateId } from '../entities/Teammate';
 import { gameBus } from '../events/GameBus';
 import { InteractionManager } from '../interactions/InteractionManager';
@@ -22,9 +22,12 @@ export class HostelScene extends Phaser.Scene {
   private colliders!: Phaser.Physics.Arcade.StaticGroup;
   private fanShadow!: Phaser.GameObjects.Image;
   private interactBeacons: Phaser.GameObjects.Container[] = [];
+  private fairyBulbs: Phaser.GameObjects.Arc[] = [];
   private unsubscribers: Array<() => void> = [];
   private resizeHandler?: (gameSize: Phaser.Structs.Size) => void;
   private dialogueOpen = false;
+  private activityOpen = false;
+  private eventOpen = false;
   private settingsOpen = false;
   private escKey!: Phaser.Input.Keyboard.Key;
 
@@ -35,7 +38,10 @@ export class HostelScene extends Phaser.Scene {
   public create(): void {
     this.teammates = [];
     this.interactBeacons = [];
+    this.fairyBulbs = [];
     this.dialogueOpen = false;
+    this.activityOpen = false;
+    this.eventOpen = false;
     this.settingsOpen = false;
 
     this.physics.world.setBounds(
@@ -48,8 +54,14 @@ export class HostelScene extends Phaser.Scene {
     this.colliders = this.physics.add.staticGroup();
 
     this.drawFloorAndWalls();
+    this.drawFairyLights();
     this.drawFloorClutter();
     this.placeYSortedFurniture();
+
+    // Subtle warm sunset ambient light wash across the room (keeps colors rich & readable)
+    this.add
+      .rectangle(WORLD_WIDTH * 0.5, WORLD_HEIGHT * 0.5, WORLD_WIDTH, WORLD_HEIGHT, 0xffa94d, 0.055)
+      .setDepth(850);
 
     // Subtle spinning ceiling fan shadow on the floor (depth 3 — never overlaps characters!)
     this.fanShadow = this.add
@@ -78,7 +90,7 @@ export class HostelScene extends Phaser.Scene {
       });
     }
 
-    // Register interactive objects with clear, tasteful floor/object affordances
+    // Register interactive hostel objects
     this.interactionManager.register({
       id: 'laptop',
       kind: 'object',
@@ -100,6 +112,17 @@ export class HostelScene extends Phaser.Scene {
       radius: 96
     });
     this.addInteractBeacon(178, 504, '💤');
+
+    this.interactionManager.register({
+      id: 'phone',
+      kind: 'object',
+      x: 758,
+      y: 576,
+      ringX: 758,
+      ringY: 582,
+      radius: 86
+    });
+    this.addInteractBeacon(758, 540, '📱');
 
     this.interactionManager.register({
       id: 'door',
@@ -132,7 +155,7 @@ export class HostelScene extends Phaser.Scene {
     this.escKey = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
 
     this.input.on('pointerdown', () => {
-      if (!this.dialogueOpen && !this.settingsOpen) {
+      if (!this.isAnyOverlayOpen()) {
         focusGameCanvas();
       }
     });
@@ -140,8 +163,20 @@ export class HostelScene extends Phaser.Scene {
     this.bindBusEvents();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.cleanup());
 
+    (
+      window as Window & {
+        __GROUP_PROJECT_DEBUG__?: { getPlayer: () => PlayerInputDebugState };
+      }
+    ).__GROUP_PROJECT_DEBUG__ = {
+      getPlayer: () => this.player.getDebugState()
+    };
+
     gameBus.emit('scene:hostel-ready', undefined);
     focusGameCanvas();
+  }
+
+  private isAnyOverlayOpen(): boolean {
+    return this.dialogueOpen || this.activityOpen || this.eventOpen || this.settingsOpen;
   }
 
   private fitRoomToViewport(viewWidth: number, viewHeight: number): void {
@@ -181,6 +216,22 @@ export class HostelScene extends Phaser.Scene {
         }
         this.syncInputLock();
       }),
+      gameBus.on('activity:open', () => {
+        this.activityOpen = true;
+        this.syncInputLock();
+      }),
+      gameBus.on('activity:close', () => {
+        this.activityOpen = false;
+        this.syncInputLock();
+      }),
+      gameBus.on('event:open', () => {
+        this.eventOpen = true;
+        this.syncInputLock();
+      }),
+      gameBus.on('event:close', () => {
+        this.eventOpen = false;
+        this.syncInputLock();
+      }),
       gameBus.on('ui:open-settings', () => {
         this.settingsOpen = true;
         this.syncInputLock();
@@ -201,7 +252,7 @@ export class HostelScene extends Phaser.Scene {
   }
 
   private syncInputLock(): void {
-    const locked = this.dialogueOpen || this.settingsOpen;
+    const locked = this.isAnyOverlayOpen();
     this.player.setMovementLocked(locked);
     this.interactionManager.setLocked(locked);
     if (!locked) {
@@ -218,6 +269,11 @@ export class HostelScene extends Phaser.Scene {
       unsub();
     }
     this.unsubscribers = [];
+    delete (
+      window as Window & {
+        __GROUP_PROJECT_DEBUG__?: unknown;
+      }
+    ).__GROUP_PROJECT_DEBUG__;
     this.player.destroy();
     this.interactionManager.clear();
   }
@@ -229,6 +285,44 @@ export class HostelScene extends Phaser.Scene {
     this.colliders.add(zone);
   }
 
+  private drawFairyLights(): void {
+    const wire = this.add.graphics().setDepth(9);
+    wire.lineStyle(1.8, 0x3a2c24, 0.8);
+
+    // Three gentle draped swags of warm hostel fairy lights along the top wall
+    const spans: Array<[number, number]> = [
+      [70, 480],
+      [480, 910],
+      [910, 1210]
+    ];
+    for (const [x1, x2] of spans) {
+      const steps = 6;
+      const midX = (x1 + x2) / 2;
+      wire.beginPath();
+      for (let i = 0; i <= 20; i += 1) {
+        const t = i / 20;
+        const px = x1 + (x2 - x1) * t;
+        const sag = Math.sin(t * Math.PI) * 16;
+        const py = 20 + sag;
+        if (i === 0) wire.moveTo(px, py);
+        else wire.lineTo(px, py);
+      }
+      wire.strokePath();
+
+      for (let b = 1; b < steps; b += 1) {
+        const t = b / steps;
+        const bx = x1 + (x2 - x1) * t;
+        const by = 21 + Math.sin(t * Math.PI) * 16;
+        const warmTint = (b + Math.round(midX)) % 2 === 0 ? 0xffd166 : 0xffa654;
+        const halo = this.add.circle(bx, by, 10, warmTint, 0.24).setDepth(9);
+        const bulb = this.add.circle(bx, by, 3.2, 0xfff5cc, 0.98).setDepth(10);
+        bulb.setData('halo', halo);
+        bulb.setData('phase', bx * 0.02);
+        this.fairyBulbs.push(bulb);
+      }
+    }
+  }
+
   private drawFloorAndWalls(): void {
     const g = this.add.graphics().setDepth(0);
 
@@ -236,11 +330,10 @@ export class HostelScene extends Phaser.Scene {
     g.fillStyle(0x5c4639, 1);
     g.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
-    // Back (top) interior hostel plaster wall (visible 3/4 wall elevation)
-    g.fillStyle(0xe4cfb0, 1);
+    // Back (top) interior hostel plaster wall (warm evening cream-ochre)
+    g.fillStyle(0xe5cfa9, 1);
     g.fillRect(WALL_LEFT, 16, WORLD_WIDTH - WALL_LEFT - WALL_RIGHT, WALL_TOP - 16);
-    // Subtle lower wainscoting band & wooden skirting
-    g.fillStyle(0xd8bf9b, 1);
+    g.fillStyle(0xd8bc94, 1);
     g.fillRect(WALL_LEFT, WALL_TOP - 22, WORLD_WIDTH - WALL_LEFT - WALL_RIGHT, 16);
     g.fillStyle(0x8c5a3a, 1);
     g.fillRect(WALL_LEFT, WALL_TOP - 6, WORLD_WIDTH - WALL_LEFT - WALL_RIGHT, 6);
@@ -248,11 +341,11 @@ export class HostelScene extends Phaser.Scene {
     // Warm Indian terrazzo hostel floor
     const floorW = WORLD_WIDTH - WALL_LEFT - WALL_RIGHT;
     const floorH = WORLD_HEIGHT - WALL_TOP - WALL_BOTTOM;
-    g.fillStyle(0xf2e3c8, 1);
+    g.fillStyle(0xf0dfc0, 1);
     g.fillRect(WALL_LEFT, WALL_TOP, floorW, floorH);
 
-    // Very subtle terrazzo tile seams (low-contrast, non-grid feel)
-    g.lineStyle(1, 0xd4be98, 0.16);
+    // Faint terrazzo tile seams
+    g.lineStyle(1, 0xd4be98, 0.14);
     for (let x = WALL_LEFT + 96; x < WORLD_WIDTH - WALL_RIGHT; x += 96) {
       g.lineBetween(x, WALL_TOP, x, WORLD_HEIGHT - WALL_BOTTOM);
     }
@@ -260,18 +353,18 @@ export class HostelScene extends Phaser.Scene {
       g.lineBetween(WALL_LEFT, y, WORLD_WIDTH - WALL_RIGHT, y);
     }
 
-    // Subtle organic terrazzo floor speckles (deterministic pseudo-random positions)
+    // Organic terrazzo floor speckles
     const speckColors = [0xd9c3a0, 0xcab08a, 0xe8d8bc, 0xbfa37d];
-    for (let i = 0; i < 140; i += 1) {
+    for (let i = 0; i < 150; i += 1) {
       const sx = WALL_LEFT + 18 + ((i * 197 + 43) % (floorW - 36));
       const sy = WALL_TOP + 18 + ((i * 131 + 29) % (floorH - 36));
       const sr = (i % 3) + 1.1;
-      g.fillStyle(speckColors[i % speckColors.length], 0.32);
+      g.fillStyle(speckColors[i % speckColors.length], 0.3);
       g.fillCircle(sx, sy, sr);
     }
 
     // Soft ambient occlusion shadow along interior wall edges
-    g.fillStyle(0x2d221c, 0.08);
+    g.fillStyle(0x2d221c, 0.09);
     g.fillRect(WALL_LEFT, WALL_TOP, floorW, 14);
     g.fillRect(WALL_LEFT, WALL_TOP, 12, floorH);
     g.fillRect(WORLD_WIDTH - WALL_RIGHT - 12, WALL_TOP, 12, floorH);
@@ -282,95 +375,134 @@ export class HostelScene extends Phaser.Scene {
     g.lineStyle(2.5, INK, 0.85);
     g.lineBetween(WALL_LEFT, WALL_TOP, WORLD_WIDTH - WALL_RIGHT, WALL_TOP);
 
-    // ---- Back Wall Environmental Details ----
-    // 1. Corkboard / Deadline Noticeboard (above Bed 1)
+    // ---- Back Wall Boys' Hostel Personality Details ----
+    // 1. Corkboard / Deadline Noticeboard + Polaroid Photos (above Bed 1)
     g.fillStyle(0xc88d55, 1);
-    g.fillRoundedRect(118, 28, 126, 54, 5);
+    g.fillRoundedRect(102, 30, 124, 54, 5);
     g.lineStyle(2.5, INK, 1);
-    g.strokeRoundedRect(118, 28, 126, 54, 5);
-    // Pinned timetable & red deadline note
+    g.strokeRoundedRect(102, 30, 124, 54, 5);
     g.fillStyle(0xfff8eb, 1);
-    g.fillRect(128, 36, 42, 34);
+    g.fillRect(112, 38, 40, 34);
     g.fillStyle(0xd95d4c, 1);
-    g.fillRect(178, 36, 30, 22);
+    g.fillRect(160, 38, 30, 22);
     g.fillStyle(0xf6cf6f, 1);
-    g.fillRect(212, 42, 24, 24);
-    g.fillRect(178, 62, 26, 14);
+    g.fillRect(194, 44, 24, 24);
+    g.fillRect(160, 64, 26, 14);
 
-    // 2. Retro Campus Poster & Wall Hook with Hanging Towel (left of desk)
-    g.fillStyle(0x3a6e7c, 1);
-    g.fillRoundedRect(326, 26, 54, 62, 3);
+    // Taped Polaroid friend photos between corkboard & poster
+    const polaroids: Array<[number, number, number]> = [
+      [242, 36, 0x4b7f8c],
+      [272, 42, 0xd97843],
+      [256, 62, 0x7c52b8]
+    ];
+    for (const [px, py, picHex] of polaroids) {
+      g.fillStyle(0xfff8eb, 1);
+      g.fillRect(px, py, 22, 24);
+      g.lineStyle(1.6, INK, 0.9);
+      g.strokeRect(px, py, 22, 24);
+      g.fillStyle(picHex, 1);
+      g.fillRect(px + 3, py + 3, 16, 14);
+    }
+
+    // 2. Retro Band / Cinema Poster + Wall Clock
+    g.fillStyle(0x2d4b5a, 1);
+    g.fillRoundedRect(322, 28, 56, 62, 3);
     g.lineStyle(2.2, INK, 1);
-    g.strokeRoundedRect(326, 26, 54, 62, 3);
-    g.fillStyle(0xf6cf6f, 1);
-    g.fillCircle(353, 52, 13);
+    g.strokeRoundedRect(322, 28, 56, 62, 3);
+    g.fillStyle(0xff9f43, 1);
+    g.fillCircle(350, 52, 14);
     g.fillStyle(0xd95d4c, 1);
-    g.fillRect(336, 70, 34, 8);
+    g.fillRect(332, 71, 36, 9);
 
-    // Wall switchboard & fan regulator (between poster & desk)
+    // Wall switchboard & fan regulator
     g.fillStyle(0xfff8eb, 1);
-    g.fillRoundedRect(410, 56, 36, 26, 4);
+    g.fillRoundedRect(408, 56, 36, 26, 4);
     g.lineStyle(2, INK, 1);
-    g.strokeRoundedRect(410, 56, 36, 26, 4);
+    g.strokeRoundedRect(408, 56, 36, 26, 4);
     g.fillStyle(0x2d221c, 1);
-    g.fillCircle(420, 69, 4); // fan regulator dial
-    g.fillRect(429, 63, 4, 5);
-    g.fillRect(436, 63, 4, 5);
-    g.fillRect(429, 71, 11, 5); // socket
+    g.fillCircle(418, 69, 4);
+    g.fillRect(427, 63, 4, 5);
+    g.fillRect(434, 63, 4, 5);
+    g.fillRect(427, 71, 11, 5);
 
-    // 3. Classic Hostel Tube Light Fixture (above desk)
+    // 3. Tube Light + Sticky Notes + Small Round Hostel Clock above desk
     g.fillStyle(0xfffef7, 1);
-    g.fillRoundedRect(535, 24, 190, 12, 6);
+    g.fillRoundedRect(535, 28, 190, 11, 5);
     g.lineStyle(2.2, INK, 1);
-    g.strokeRoundedRect(535, 24, 190, 12, 6);
+    g.strokeRoundedRect(535, 28, 190, 11, 5);
     g.fillStyle(0xfff4cc, 0.14);
-    g.fillRoundedRect(505, 36, 250, 48, 12);
+    g.fillRoundedRect(505, 40, 250, 46, 12);
 
-    // Sticky notes above desk
     g.fillStyle(0xf9d96c, 1);
-    g.fillRect(584, 50, 22, 22);
+    g.fillRect(584, 52, 22, 22);
     g.fillStyle(0x9be7d8, 1);
-    g.fillRect(612, 54, 22, 20);
+    g.fillRect(612, 56, 22, 20);
     g.fillStyle(0xffb4a2, 1);
-    g.fillRect(640, 48, 22, 22);
+    g.fillRect(640, 50, 22, 22);
     g.lineStyle(1.6, INK, 0.9);
-    g.strokeRect(584, 50, 22, 22);
-    g.strokeRect(612, 54, 22, 20);
-    g.strokeRect(640, 48, 22, 22);
+    g.strokeRect(584, 52, 22, 22);
+    g.strokeRect(612, 56, 22, 20);
+    g.strokeRect(640, 50, 22, 22);
 
-    // 4. Wall Hook with Hanging Hostel Towel (right of desk)
+    // Round wall clock (right of desk)
+    g.fillStyle(0xfff8eb, 1);
+    g.fillCircle(796, 52, 16);
+    g.lineStyle(2.4, INK, 1);
+    g.strokeCircle(796, 52, 16);
+    g.lineBetween(796, 52, 796, 43);
+    g.lineBetween(796, 52, 804, 55);
+
+    // 4. Wall Hooks with Hanging Towel & Baseball Cap
     g.fillStyle(0xcf7254, 1);
-    g.fillRoundedRect(838, 42, 26, 44, 6);
+    g.fillRoundedRect(838, 44, 26, 42, 6);
     g.lineStyle(2.2, INK, 1);
-    g.strokeRoundedRect(838, 42, 26, 44, 6);
+    g.strokeRoundedRect(838, 44, 26, 42, 6);
     g.fillStyle(0xf4c95d, 1);
     g.fillRect(840, 74, 22, 6);
 
-    // 5. Grilled Hostel Window (top-right) + Warm Golden-Hour Sunlight Spill
-    g.fillStyle(0xffcf77, 0.17);
-    g.fillTriangle(922, WALL_TOP, 1148, WALL_TOP, 1188, 295);
-    g.fillTriangle(922, WALL_TOP, 875, 295, 1188, 295);
+    // Hanging cap
+    g.fillStyle(0x3a6e7c, 1);
+    g.fillCircle(884, 54, 11);
+    g.fillRoundedRect(876, 58, 22, 7, 3);
+    g.lineStyle(2, INK, 1);
+    g.strokeCircle(884, 54, 11);
 
-    // Window pane
-    g.fillStyle(0xffd27d, 1);
-    g.fillRoundedRect(928, 24, 214, 62, 6);
-    g.fillStyle(0xffe9b0, 0.7);
-    g.fillRect(934, 28, 202, 24);
+    // 5. Grilled Hostel Window (top-right) + Rich Sunset Glow Beam
+    // Layered warm golden-peach sunlight spilling into the room
+    g.fillStyle(0xff9f43, 0.14);
+    g.fillTriangle(922, WALL_TOP, 1148, WALL_TOP, 1200, 345);
+    g.fillTriangle(922, WALL_TOP, 855, 345, 1200, 345);
+    g.fillStyle(0xffd27d, 0.14);
+    g.fillTriangle(940, WALL_TOP, 1130, WALL_TOP, 1160, 260);
+    g.fillTriangle(940, WALL_TOP, 895, 260, 1160, 260);
+
+    // Sunset sky bands inside window
+    g.fillStyle(0xff8a5b, 1);
+    g.fillRoundedRect(928, 26, 214, 62, 6);
+    g.fillStyle(0xffb86c, 1);
+    g.fillRect(932, 46, 206, 22);
+    g.fillStyle(0xffe599, 1);
+    g.fillRect(932, 66, 206, 18);
+    // Distant sunset sun disc
+    g.fillStyle(0xfff4cc, 0.9);
+    g.fillCircle(1035, 68, 13);
     g.lineStyle(3, INK, 1);
-    g.strokeRoundedRect(928, 24, 214, 62, 6);
+    g.strokeRoundedRect(928, 26, 214, 62, 6);
+
     // Iron hostel window grilles
     g.lineStyle(2, INK, 0.78);
     for (let gx = 960; gx < 1142; gx += 30) {
-      g.lineBetween(gx, 24, gx, 86);
+      g.lineBetween(gx, 26, gx, 88);
     }
-    g.lineBetween(928, 55, 1142, 55);
+    g.lineBetween(928, 57, 1142, 57);
+
     // Pulled-back side curtains
     g.fillStyle(0x4b7f8c, 1);
-    g.fillRoundedRect(922, 22, 22, 68, 5);
-    g.fillRoundedRect(1126, 22, 22, 68, 5);
+    g.fillRoundedRect(922, 24, 22, 68, 5);
+    g.fillRoundedRect(1126, 24, 22, 68, 5);
     g.lineStyle(2.2, INK, 1);
-    g.strokeRoundedRect(922, 22, 22, 68, 5);
-    g.strokeRoundedRect(1126, 22, 22, 68, 5);
+    g.strokeRoundedRect(922, 24, 22, 68, 5);
+    g.strokeRoundedRect(1126, 24, 22, 68, 5);
 
     // ---- Center Woven Indian Dhurrie / Rug (depth 1) ----
     const rug = this.add.graphics().setDepth(1);
@@ -378,20 +510,16 @@ export class HostelScene extends Phaser.Scene {
     const ry = 316;
     const rw = 384;
     const rh = 204;
-    // Soft rug shadow
-    rug.fillStyle(0x2d221c, 0.12);
+    rug.fillStyle(0x2d221c, 0.13);
     rug.fillRoundedRect(rx + 4, ry + 5, rw, rh, 14);
-    // Rug base
     rug.fillStyle(0xcf7254, 0.92);
     rug.fillRoundedRect(rx, ry, rw, rh, 12);
-    // Woven stripes
     rug.fillStyle(0xe8a849, 0.85);
     rug.fillRect(rx + 18, ry + 18, rw - 36, 12);
     rug.fillRect(rx + 18, ry + rh - 30, rw - 36, 12);
     rug.fillStyle(0x4b7f8c, 0.75);
     rug.fillRect(rx + 30, ry + 38, rw - 60, 8);
     rug.fillRect(rx + 30, ry + rh - 46, rw - 60, 8);
-    // Rug fringe tassels on left & right edges
     rug.lineStyle(2.2, 0xfff5e0, 0.95);
     for (let fy = ry + 14; fy <= ry + rh - 14; fy += 14) {
       rug.lineBetween(rx - 9, fy, rx, fy);
@@ -408,7 +536,6 @@ export class HostelScene extends Phaser.Scene {
     g.fillStyle(0xf6cf6f, 1);
     g.fillCircle(688, WORLD_HEIGHT - WALL_BOTTOM + 19, 5.5);
 
-    // Woven doormat inside door
     g.fillStyle(0x8e5938, 0.94);
     g.fillRoundedRect(588, WORLD_HEIGHT - WALL_BOTTOM - 32, 104, 26, 6);
     g.lineStyle(2.2, INK, 1);
@@ -420,7 +547,7 @@ export class HostelScene extends Phaser.Scene {
   private drawFloorClutter(): void {
     const g = this.add.graphics().setDepth(5);
 
-    // 1. Extension board (spike buster) + cable snaking from wall switchboard to desk
+    // 1. Extension board (spike buster) + cables from wall switchboard
     g.lineStyle(2.4, INK, 0.9);
     g.beginPath();
     g.moveTo(432, 82);
@@ -432,24 +559,24 @@ export class HostelScene extends Phaser.Scene {
     g.lineStyle(2, INK, 1);
     g.strokeRoundedRect(420, 148, 44, 16, 4);
     g.fillStyle(0xd95d4c, 1);
-    g.fillCircle(428, 156, 2.8); // red power LED
+    g.fillCircle(428, 156, 2.8);
 
-    // 2. Pair of blue chappals / sliders near Bed 1
+    // 2. Shoes & chappals scattered naturally near beds & door
     this.drawShoePair(g, 304, 232, 0x3f8ca3, 0xfff8eb);
-
-    // 3. Pair of casual sneakers near Bed 2
     this.drawShoePair(g, 308, 530, 0xd95d54, 0xfff8eb);
-
-    // 4. Pair of hostel shoes tucked left of corridor door
     this.drawShoePair(g, 514, 654, 0x45505e, 0xe8d5b5);
 
-    // 5. Snack packets & open notebook near bottom-left corner of rug
-    g.fillStyle(0xe87a38, 1);
-    g.fillRoundedRect(466, 488, 28, 20, 4);
-    g.lineStyle(2, INK, 1);
-    g.strokeRoundedRect(466, 488, 28, 20, 4);
-    g.fillStyle(0xffe680, 1);
-    g.fillRect(472, 494, 16, 7);
+    // 3. Cozy floor cushions near the rug
+    g.fillStyle(0x4b7f8c, 1);
+    g.fillRoundedRect(410, 446, 36, 36, 10);
+    g.lineStyle(2.4, INK, 1);
+    g.strokeRoundedRect(410, 446, 36, 36, 10);
+    g.fillStyle(0xf4c95d, 1);
+    g.fillCircle(428, 464, 4);
+
+    // 4. Classic yellow Maggi-style instant noodle packets & chips near rug / chill area
+    this.drawNoodlePacket(g, 464, 488);
+    this.drawNoodlePacket(g, 814, 598);
 
     g.fillStyle(0x3a82b8, 1);
     g.fillRoundedRect(498, 496, 26, 18, 4);
@@ -458,7 +585,7 @@ export class HostelScene extends Phaser.Scene {
     g.fillStyle(0xfff8eb, 1);
     g.fillRect(504, 502, 14, 6);
 
-    // 6. Crumpled paper balls near dustbin
+    // 5. Crumpled paper balls near dustbin
     g.fillStyle(0xfff8eb, 1);
     g.fillCircle(846, 198, 6);
     g.fillCircle(860, 184, 4.5);
@@ -466,22 +593,36 @@ export class HostelScene extends Phaser.Scene {
     g.strokeCircle(846, 198, 6);
     g.strokeCircle(860, 184, 4.5);
 
-    // 7. Stray folded tee & sock near laundry basket
+    // 6. Tossed hoodie, stray tee & sock near laundry basket / beanbag
     g.fillStyle(0x7c52b8, 1);
-    g.fillRoundedRect(1058, 616, 28, 20, 7);
+    g.fillRoundedRect(1042, 624, 30, 22, 8);
     g.lineStyle(2, INK, 1);
-    g.strokeRoundedRect(1058, 616, 28, 20, 7);
+    g.strokeRoundedRect(1042, 624, 30, 22, 8);
     g.fillStyle(0xf6cf6f, 1);
-    g.fillRoundedRect(1086, 646, 16, 9, 4);
-    g.strokeRoundedRect(1086, 646, 16, 9, 4);
+    g.fillRoundedRect(1078, 650, 16, 9, 4);
+    g.strokeRoundedRect(1078, 650, 16, 9, 4);
 
-    // 8. Scattered loose textbook & pen near Loverboy's corner
+    // 7. Loose notebook & water bottle near Loverboy's sunlit corner
     g.fillStyle(0x4c7c8c, 1);
     g.fillRoundedRect(1054, 152, 34, 24, 3);
     g.lineStyle(2, INK, 1);
     g.strokeRoundedRect(1054, 152, 34, 24, 3);
     g.fillStyle(0xfff8eb, 1);
     g.fillRect(1060, 158, 22, 5);
+    g.fillStyle(0xa9e1f5, 1);
+    g.fillCircle(1108, 168, 9);
+    g.strokeCircle(1108, 168, 9);
+  }
+
+  private drawNoodlePacket(g: Phaser.GameObjects.Graphics, x: number, y: number): void {
+    g.fillStyle(0xf6c93b, 1);
+    g.fillRoundedRect(x, y, 28, 22, 4);
+    g.lineStyle(2, INK, 1);
+    g.strokeRoundedRect(x, y, 28, 22, 4);
+    g.fillStyle(0xd9483b, 1);
+    g.fillRoundedRect(x + 4, y + 5, 20, 10, 3);
+    g.fillStyle(0xfff8eb, 1);
+    g.fillRect(x + 8, y + 9, 12, 3);
   }
 
   private drawShoePair(
@@ -491,7 +632,6 @@ export class HostelScene extends Phaser.Scene {
     mainHex: number,
     trimHex: number
   ): void {
-    // Left shoe
     g.fillStyle(mainHex, 1);
     g.fillRoundedRect(x, y, 22, 11, 5);
     g.lineStyle(2, INK, 1);
@@ -499,7 +639,6 @@ export class HostelScene extends Phaser.Scene {
     g.fillStyle(trimHex, 1);
     g.fillRect(x + 12, y + 3, 6, 5);
 
-    // Right shoe slightly offset
     g.fillStyle(mainHex, 1);
     g.fillRoundedRect(x + 4, y + 15, 22, 11, 5);
     g.lineStyle(2, INK, 1);
@@ -509,66 +648,53 @@ export class HostelScene extends Phaser.Scene {
   }
 
   private placeYSortedFurniture(): void {
-    // Bed 1 (top-left) — Y-sorted by bottom footprint edge
-    this.add
-      .image(182, 186, 'prop_bed_1')
-      .setOrigin(0.5, 0.5)
-      .setDepth(100 + 244);
+    // Bed 1 (top-left)
+    this.add.image(182, 186, 'prop_bed_1').setOrigin(0.5, 0.5).setDepth(100 + 244);
     this.addSolidRect(78, 146, 206, 108);
 
+    // Gaming Setup Corner (left wall between Bed 1 & Bed 2, right next to Gamer!)
+    this.add.image(112, 376, 'prop_gaming_setup').setOrigin(0.5, 0.5).setDepth(100 + 434);
+    this.addSolidRect(72, 326, 80, 112);
+
     // Bed 2 (bottom-left, interactable)
-    this.add
-      .image(182, 574, 'prop_bed_2')
-      .setOrigin(0.5, 0.5)
-      .setDepth(100 + 632);
+    this.add.image(182, 574, 'prop_bed_2').setOrigin(0.5, 0.5).setDepth(100 + 632);
     this.addSolidRect(78, 532, 206, 110);
 
     // Study Desk + Laptop + Chair (top-center, interactable)
-    this.add
-      .image(630, 144, 'prop_desk')
-      .setOrigin(0.5, 0.5)
-      .setDepth(100 + 186);
+    this.add.image(630, 144, 'prop_desk').setOrigin(0.5, 0.5).setDepth(100 + 186);
     this.addSolidRect(472, 118, 316, 74);
 
     // Mesh Dustbin beside desk
-    this.add
-      .image(816, 168, 'prop_dustbin')
-      .setOrigin(0.5, 0.5)
-      .setDepth(100 + 186);
+    this.add.image(816, 168, 'prop_dustbin').setOrigin(0.5, 0.5).setDepth(100 + 186);
     this.addSolidRect(800, 154, 32, 30);
 
+    // Chill Corner: Bluetooth Speaker & Phone Crate (interactable 'phone')
+    this.add.image(758, 574, 'prop_speaker_crate').setOrigin(0.5, 0.5).setDepth(100 + 596);
+    this.addSolidRect(728, 558, 58, 38);
+
+    // Cozy Beanbag Chair (lower-right chill corner)
+    this.add.image(964, 614, 'prop_beanbag').setOrigin(0.5, 0.5).setDepth(100 + 640);
+    this.addSolidRect(928, 594, 68, 50);
+
     // Steel Hostel Cupboard / Almirah (right wall)
-    this.add
-      .image(1166, 404, 'prop_cupboard')
-      .setOrigin(0.5, 0.5)
-      .setDepth(100 + 492);
-    // Footprint collider on lower section so player can walk cleanly behind upper edge
+    this.add.image(1166, 404, 'prop_cupboard').setOrigin(0.5, 0.5).setDepth(100 + 492);
     this.addSolidRect(1122, 386, 86, 114);
 
     // Overflowing Laundry Basket (bottom-right)
-    this.add
-      .image(1148, 616, 'prop_laundry')
-      .setOrigin(0.5, 0.5)
-      .setDepth(100 + 642);
+    this.add.image(1148, 616, 'prop_laundry').setOrigin(0.5, 0.5).setDepth(100 + 642);
     this.addSolidRect(1118, 594, 60, 54);
 
-    // Backpacks (props with depth sorting)
-    this.add
-      .image(312, 152, 'prop_bag_1')
-      .setOrigin(0.5, 0.7)
-      .setDepth(100 + 166);
+    // Backpacks (Y-sorted)
+    this.add.image(312, 152, 'prop_bag_1').setOrigin(0.5, 0.7).setDepth(100 + 166);
     this.addSolidRect(294, 142, 34, 28);
 
-    this.add
-      .image(1090, 488, 'prop_bag_2')
-      .setOrigin(0.5, 0.7)
-      .setDepth(100 + 502);
+    this.add.image(1090, 488, 'prop_bag_2').setOrigin(0.5, 0.7).setDepth(100 + 502);
     this.addSolidRect(1072, 478, 34, 28);
   }
 
   public update(time: number, delta: number): void {
     if (Phaser.Input.Keyboard.JustDown(this.escKey)) {
-      if (!this.dialogueOpen && !this.settingsOpen) {
+      if (!this.isAnyOverlayOpen()) {
         gameBus.emit('ui:open-settings', undefined);
       }
     }
@@ -579,8 +705,15 @@ export class HostelScene extends Phaser.Scene {
     }
     this.interactionManager.update(this.player.sprite.x, this.player.sprite.y, time);
 
-    // Gentle floor shadow rotation from ceiling fan
     this.fanShadow.rotation += delta * 0.002;
+
+    // Gentle twinkle on warm hostel fairy lights
+    for (const bulb of this.fairyBulbs) {
+      const halo = bulb.getData('halo') as Phaser.GameObjects.Arc | undefined;
+      const phase = bulb.getData('phase') as number;
+      const pulse = 0.18 + Math.sin(time * 0.0028 + phase) * 0.09;
+      halo?.setAlpha(pulse);
+    }
 
     // Subtle floating bob on object interact beacons
     for (const beacon of this.interactBeacons) {

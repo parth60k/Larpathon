@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import { createGameConfig } from './game/config';
 import './styles/main.css';
+import { ActivityPanelUI } from './ui/ActivityPanel';
 import { DialoguePanelUI } from './ui/DialoguePanel';
+import { EventModalUI } from './ui/EventModal';
 import { HUDUI } from './ui/HUD';
 import { InteractionPromptUI } from './ui/InteractionPrompt';
 import { LanguageSelectorUI } from './ui/LanguageSelector';
@@ -19,6 +21,8 @@ function bootstrap(): void {
   new HUDUI(uiRoot);
   new InteractionPromptUI(uiRoot);
   new DialoguePanelUI(uiRoot);
+  new ActivityPanelUI(uiRoot);
+  new EventModalUI(uiRoot);
 
   // Boot Phaser 3
   new Phaser.Game(createGameConfig(gameContainer));

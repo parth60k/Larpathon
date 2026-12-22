@@ -466,15 +466,15 @@ function generateBedTexture(
     ctx.stroke();
     ctx.restore();
 
-    // Rumpled blanket / razai folded over lower 2/3 of bed
+    // Rumpled blanket / razai tossed casually across the bed
     ctx.beginPath();
-    ctx.moveTo(86, 18);
-    ctx.quadraticCurveTo(96, 56, 82, 92);
-    ctx.quadraticCurveTo(92, 120, 86, 141);
+    ctx.moveTo(78, 22);
+    ctx.quadraticCurveTo(106, 52, 74, 88);
+    ctx.quadraticCurveTo(96, 118, 82, 141);
     ctx.lineTo(198, 141);
-    ctx.quadraticCurveTo(204, 141, 204, 134);
-    ctx.lineTo(204, 24);
-    ctx.quadraticCurveTo(204, 18, 198, 18);
+    ctx.quadraticCurveTo(205, 138, 204, 128);
+    ctx.lineTo(202, 26);
+    ctx.quadraticCurveTo(201, 16, 190, 18);
     ctx.closePath();
     ctx.fillStyle = blanketColor;
     ctx.fill();
@@ -482,17 +482,26 @@ function generateBedTexture(
     ctx.strokeStyle = INK;
     ctx.stroke();
 
-    // Soft blanket fold lines
-    ctx.strokeStyle = 'rgba(45, 34, 28, 0.3)';
+    // Extra casual blanket folds & second tilted pillow on Bed 1
+    ctx.strokeStyle = 'rgba(45, 34, 28, 0.34)';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(106, 36);
-    ctx.quadraticCurveTo(138, 46, 178, 34);
-    ctx.moveTo(102, 88);
-    ctx.quadraticCurveTo(144, 78, 186, 94);
-    ctx.moveTo(116, 122);
-    ctx.quadraticCurveTo(152, 114, 188, 124);
+    ctx.moveTo(102, 34);
+    ctx.quadraticCurveTo(138, 48, 182, 30);
+    ctx.moveTo(96, 76);
+    ctx.quadraticCurveTo(140, 64, 188, 84);
+    ctx.moveTo(110, 118);
+    ctx.quadraticCurveTo(152, 108, 190, 126);
     ctx.stroke();
+
+    if (clutterKind === 'hoodie') {
+      // Second smaller cushion tossed near headboard
+      ctx.save();
+      ctx.translate(64, 118);
+      ctx.rotate(0.32);
+      fillStrokeRoundRect(ctx, -14, -14, 28, 28, 7, '#e8955a', 2);
+      ctx.restore();
+    }
 
     // Lived-in clutter on bed
     if (clutterKind === 'hoodie') {
@@ -823,6 +832,131 @@ function generateBackpackTexture(scene: Phaser.Scene, key: string, mainColor: st
   });
 }
 
+function generateGamingSetupTexture(scene: Phaser.Scene): void {
+  createCanvasTex(scene, 'prop_gaming_setup', 112, 152, (ctx) => {
+    // Subtle RGB ambient glow under desk
+    const rgbGlow = ctx.createRadialGradient(54, 76, 8, 54, 76, 56);
+    rgbGlow.addColorStop(0, 'rgba(138, 86, 232, 0.36)');
+    rgbGlow.addColorStop(0.55, 'rgba(77, 225, 193, 0.22)');
+    rgbGlow.addColorStop(1, 'rgba(77, 225, 193, 0)');
+    ctx.fillStyle = rgbGlow;
+    ctx.fillRect(0, 0, 112, 152);
+
+    // Ground shadow
+    ctx.fillStyle = 'rgba(45, 34, 28, 0.24)';
+    roundRectPath(ctx, 14, 18, 86, 122, 10);
+    ctx.fill();
+
+    // Compact hostel side table for gaming corner
+    fillStrokeRoundRect(ctx, 12, 14, 84, 120, 9, '#4c3b36', 3);
+
+    // Subtle RGB LED strip along right desk edge
+    const ledGrad = ctx.createLinearGradient(0, 18, 0, 130);
+    ledGrad.addColorStop(0, '#a06bff');
+    ledGrad.addColorStop(0.5, '#4de1c1');
+    ledGrad.addColorStop(1, '#ff6b9d');
+    ctx.fillStyle = ledGrad;
+    ctx.fillRect(90, 20, 4, 108);
+
+    // Desk mat
+    fillStrokeRoundRect(ctx, 20, 26, 64, 76, 6, '#272433', 2);
+
+    // Gaming laptop angled on mat
+    fillStrokeRoundRect(ctx, 24, 34, 34, 52, 5, '#333b4d', 2.2);
+    fillStrokeRoundRect(ctx, 28, 38, 22, 44, 3, '#5bf0d2', 1.5);
+    ctx.fillStyle = '#8b5cf6';
+    ctx.fillRect(32, 44, 14, 14);
+    ctx.fillStyle = '#ff7eb3';
+    ctx.fillRect(32, 62, 10, 10);
+
+    // Game controller resting beside laptop
+    fillStrokeRoundRect(ctx, 62, 52, 20, 28, 7, '#3f4659', 2);
+    ctx.fillStyle = '#4de1c1';
+    ctx.beginPath();
+    ctx.arc(69, 60, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ff6b9d';
+    ctx.beginPath();
+    ctx.arc(75, 70, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Extra headphones resting on top corner
+    ctx.strokeStyle = '#a06bff';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(68, 34, 10, Math.PI, 0);
+    ctx.stroke();
+    fillStrokeRoundRect(ctx, 56, 32, 6, 10, 3, '#4de1c1', 1.6);
+    fillStrokeRoundRect(ctx, 74, 32, 6, 10, 3, '#4de1c1', 1.6);
+
+    // Soda / energy drink can at bottom corner
+    ctx.fillStyle = '#4de1c1';
+    ctx.beginPath();
+    ctx.arc(34, 116, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+  });
+}
+
+function generateBeanbagTexture(scene: Phaser.Scene): void {
+  createCanvasTex(scene, 'prop_beanbag', 86, 82, (ctx) => {
+    ctx.fillStyle = 'rgba(45, 34, 28, 0.22)';
+    ctx.beginPath();
+    ctx.ellipse(43, 52, 36, 24, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Slouchy cozy mustard-terracotta beanbag
+    ctx.fillStyle = '#d97843';
+    ctx.beginPath();
+    ctx.moveTo(12, 46);
+    ctx.bezierCurveTo(10, 16, 32, 10, 46, 12);
+    ctx.bezierCurveTo(68, 12, 78, 26, 75, 48);
+    ctx.bezierCurveTo(73, 68, 54, 72, 38, 71);
+    ctx.bezierCurveTo(20, 70, 12, 62, 12, 46);
+    ctx.closePath();
+    ctx.fill();
+    ctx.lineWidth = 2.8;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+
+    // Beanbag stitching & soft inner dent
+    ctx.strokeStyle = 'rgba(45, 34, 28, 0.35)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(44, 14);
+    ctx.quadraticCurveTo(40, 42, 46, 68);
+    ctx.moveTo(20, 44);
+    ctx.quadraticCurveTo(44, 36, 68, 46);
+    ctx.stroke();
+  });
+}
+
+function generateSpeakerCrateTexture(scene: Phaser.Scene): void {
+  createCanvasTex(scene, 'prop_speaker_crate', 74, 62, (ctx) => {
+    ctx.fillStyle = 'rgba(45, 34, 28, 0.2)';
+    roundRectPath(ctx, 10, 14, 56, 42, 8);
+    ctx.fill();
+
+    // Low wooden hostel crate / side stool
+    fillStrokeRoundRect(ctx, 8, 10, 56, 42, 7, '#a86e42', 2.6);
+
+    // Compact Bluetooth speaker
+    fillStrokeRoundRect(ctx, 14, 18, 24, 14, 5, '#2b323d', 2.1);
+    ctx.fillStyle = '#e6a832';
+    ctx.beginPath();
+    ctx.arc(21, 25, 3.2, 0, Math.PI * 2);
+    ctx.arc(31, 25, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Smartphone resting next to speaker (interactable phone cue)
+    fillStrokeRoundRect(ctx, 43, 18, 14, 24, 3, '#252c36', 2);
+    ctx.fillStyle = '#8be4ff';
+    ctx.fillRect(45.5, 21, 9, 17);
+  });
+}
+
 export function generatePlaceholderTextures(scene: Phaser.Scene): void {
   const charIds: CharacterId[] = ['player', 'gamer', 'loverboy', 'vibeManager'];
   for (const id of charIds) {
@@ -853,6 +987,9 @@ export function generatePlaceholderTextures(scene: Phaser.Scene): void {
   generateDustbinTexture(scene);
   generateBackpackTexture(scene, 'prop_bag_1', '#3b5b6b', '#2c4654');
   generateBackpackTexture(scene, 'prop_bag_2', '#8c4b47', '#6e3734');
+  generateGamingSetupTexture(scene);
+  generateBeanbagTexture(scene);
+  generateSpeakerCrateTexture(scene);
 
   // Subtle floor ceiling-fan shadow (cast on floor, never obscures player!)
   createCanvasTex(scene, 'prop_fan_shadow', 240, 240, (ctx) => {

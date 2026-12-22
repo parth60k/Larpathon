@@ -13,7 +13,7 @@ export interface Phase1DialoguePack {
   beats: DialogueBeat[];
 }
 
-export const PHASE1_DIALOGUES: Record<InteractableId, Phase1DialoguePack> = {
+export const PHASE1_DIALOGUES: Partial<Record<InteractableId, Phase1DialoguePack>> = {
   gamer: {
     interactableId: 'gamer',
     beats: [

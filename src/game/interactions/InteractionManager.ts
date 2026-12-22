@@ -84,7 +84,12 @@ export class InteractionManager {
         Phaser.Input.Keyboard.JustDown(this.keyE) ||
         Phaser.Input.Keyboard.JustDown(this.keySpace)
       ) {
-        gameBus.emit('dialogue:open', this.activeTarget.id);
+        const id = this.activeTarget.id;
+        if (id === 'laptop' || id === 'bed' || id === 'phone') {
+          gameBus.emit('activity:open', id);
+        } else {
+          gameBus.emit('dialogue:open', id);
+        }
       }
     } else {
       this.ring.setVisible(false);

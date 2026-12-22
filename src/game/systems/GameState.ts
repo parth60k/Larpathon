@@ -1,11 +1,31 @@
-import { loadSavedLanguage, saveLanguage, type Language } from '../../data/locales';
+import { loadSavedLanguage, saveLanguage, type Language, type TaskId, type TeammateId } from '../../data/locales';
 
 export type LocationId = 'hostel' | 'mess' | 'chai' | 'terrace' | 'ending';
+export type MoodId = 'happy' | 'neutral' | 'irritated' | 'burnt_out';
+export type TaskStatus = 'locked' | 'available' | 'in_progress' | 'complete';
+export type RunStatus = 'playing' | 'submitted' | 'deadline_missed';
+
+export interface TeammateState {
+  energy: number;
+  trust: number;
+  availability: 'available' | 'busy' | 'resting';
+  mood: MoodId;
+  assignedTaskId: TaskId | null;
+}
+
+export interface TaskState {
+  progress: number;
+  status: TaskStatus;
+  assignedTo: TeammateId[];
+}
 
 export interface GameStateData {
   language: Language;
   currentLocation: LocationId;
-  timeRemaining: number;
+  timeRemaining: number; // in minutes; 720 = 12h 00m
+  runStatus: RunStatus;
+  actionsTaken: number;
+  lastEventActionIndex: number;
   player: {
     hunger: number;
     energy: number;
@@ -17,15 +37,10 @@ export interface GameStateData {
     trust: number;
     coordination: number;
   };
-  teammates: Record<
-    'gamer' | 'loverboy' | 'vibeManager',
-    {
-      energy: number;
-      availability: 'available' | 'busy' | 'resting';
-      mood: 'happy' | 'neutral' | 'irritated' | 'burnt_out';
-    }
-  >;
+  teammates: Record<TeammateId, TeammateState>;
+  tasks: Record<TaskId, TaskState>;
   talkedTo: Set<string>;
+  seenEvents: string[];
   history: string[];
 }
 
@@ -41,28 +56,57 @@ export class GameStateStore {
       language,
       currentLocation: 'hostel',
       timeRemaining: 720,
+      runStatus: 'playing',
+      actionsTaken: 0,
+      lastEventActionIndex: 0,
       player: {
         hunger: 75,
-        energy: 80,
+        energy: 82,
         focus: 85,
-        stimulation: 50
+        stimulation: 55
       },
       team: {
-        morale: 70,
-        trust: 65,
-        coordination: 50
+        morale: 72,
+        trust: 66,
+        coordination: 56
       },
       teammates: {
-        gamer: { energy: 80, availability: 'available', mood: 'neutral' },
-        loverboy: { energy: 75, availability: 'available', mood: 'happy' },
-        vibeManager: { energy: 85, availability: 'available', mood: 'happy' }
+        gamer: {
+          energy: 80,
+          trust: 65,
+          availability: 'available',
+          mood: 'neutral',
+          assignedTaskId: null
+        },
+        loverboy: {
+          energy: 78,
+          trust: 68,
+          availability: 'available',
+          mood: 'happy',
+          assignedTaskId: null
+        },
+        vibeManager: {
+          energy: 85,
+          trust: 72,
+          availability: 'available',
+          mood: 'happy',
+          assignedTaskId: null
+        }
+      },
+      tasks: {
+        research: { progress: 15, status: 'in_progress', assignedTo: [] },
+        backend: { progress: 0, status: 'locked', assignedTo: [] },
+        frontend: { progress: 0, status: 'locked', assignedTo: [] },
+        presentation: { progress: 10, status: 'in_progress', assignedTo: [] },
+        integration: { progress: 0, status: 'locked', assignedTo: [] }
       },
       talkedTo: new Set<string>(),
+      seenEvents: [],
       history: []
     };
   }
 
-  public getState(): Readonly<GameStateData> {
+  public getState(): GameStateData {
     return this.state;
   }
 
@@ -79,14 +123,10 @@ export class GameStateStore {
     this.state.talkedTo.add(id);
   }
 
-  public getTalkedTeammateCount(): number {
-    let count = 0;
-    for (const id of ['gamer', 'loverboy', 'vibeManager']) {
-      if (this.state.talkedTo.has(id)) {
-        count += 1;
-      }
+  public addHistoryFlag(flag: string): void {
+    if (!this.state.history.includes(flag)) {
+      this.state.history.push(flag);
     }
-    return count;
   }
 
   public resetRun(): void {

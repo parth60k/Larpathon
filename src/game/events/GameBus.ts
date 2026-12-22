@@ -1,4 +1,6 @@
+import type { RandomEventDefinition } from '../../data/events/randomEvents';
 import type { InteractableId, Language } from '../../data/locales';
+import type { RunStatus } from '../systems/GameState';
 
 export interface ActivePromptPayload {
   id: InteractableId;
@@ -7,6 +9,7 @@ export interface ActivePromptPayload {
 
 type EventMap = {
   'language:changed': Language;
+  'state:changed': void;
   'ui:start-game': void;
   'ui:return-title': void;
   'ui:open-settings': void;
@@ -16,6 +19,12 @@ type EventMap = {
   'interaction:prompt': ActivePromptPayload | null;
   'dialogue:open': InteractableId;
   'dialogue:close': void;
+  'activity:open': 'laptop' | 'bed' | 'phone';
+  'activity:close': void;
+  'event:open': RandomEventDefinition;
+  'event:close': void;
+  'toast:show': string;
+  'run:ended': RunStatus;
 };
 
 type Listener<T> = (payload: T) => void;
