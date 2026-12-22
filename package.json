@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
-    "test:wasd": "node scripts/test-wasd.mjs"
+    "test:wasd": "node scripts/test-wasd.mjs",
+    "test:phase3": "node scripts/test-phase3.mjs"
   },
   "dependencies": {
     "phaser": "^3.90.0"

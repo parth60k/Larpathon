@@ -35,13 +35,13 @@
 
 **Exit criteria:** a complete run can be played using local authored content with no AI.
 
-## Phase 3 — Locations and scenes
-- [ ] Mess scene and eat sequence.
-- [ ] Chai tapri conversation scene.
-- [ ] Terrace sunset/rest scene.
-- [ ] Transitions and return to hostel.
-- [ ] Time costs and state effects.
-- [ ] Conversation pools in both languages.
+## Phase 3 — Locations and scenes (completed)
+- [x] Mess scene and eat sequence.
+- [x] Chai tapri conversation scene.
+- [x] Terrace sunset/rest scene.
+- [x] Transitions and return to hostel.
+- [x] Time costs and state effects.
+- [x] Conversation pools in both languages.
 
 **Exit criteria:** all four locations are visitable and have meaningful gameplay purpose.
 

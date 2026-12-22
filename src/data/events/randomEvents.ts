@@ -1,4 +1,5 @@
 import type { Language, TaskId } from '../locales/types';
+import type { LocationId } from '../../game/systems/GameState';
 
 export interface StatEffects {
   hunger?: number;
@@ -24,6 +25,7 @@ export interface RandomEventDefinition {
   id: string;
   title: Record<Language, string>;
   description: Record<Language, string>;
+  locations?: LocationId[];
   minProgress?: number;
   maxTimeRemaining?: number;
   choices: RandomEventChoice[];
@@ -421,6 +423,106 @@ export const RANDOM_EVENTS: RandomEventDefinition[] = [
           en: 'Stayed locked on shipping the build first.'
         },
         effects: { timeCost: 5, focus: 6, taskDelta: { taskId: 'frontend', amount: 8 } }
+      }
+    ]
+  },
+  {
+    id: 'mess_paneer_miracle',
+    locations: ['mess'],
+    title: {
+      hinglish: 'Mess Mein Aaj Sach Much Paneer Nikla!',
+      en: 'Miracle in the Mess: Actual Paneer Cubes!'
+    },
+    description: {
+      hinglish:
+        'Counter par poora hostel line laga kar khada hai — aaj curry mein sirf gravy nahi, asli paneer dikh raha hai!',
+      en: 'Half the hostel is cheering at the counter — tonight\'s curry actually has real paneer cubes!'
+    },
+    choices: [
+      {
+        id: 'grab_extra',
+        label: { hinglish: 'Teammates ke liye bhi extra serving lo', en: 'Grab extra servings for the squad' },
+        outcomeText: {
+          hinglish: 'Hero entry! Sabka pet aur dil dono khush ho gaye.',
+          en: 'Absolute hero move! Full stomachs and sky-high morale.'
+        },
+        effects: { timeCost: 10, hunger: 16, morale: 12, trust: 8 },
+        callbackFlag: 'mess_paneer_found'
+      },
+      {
+        id: 'eat_fast',
+        label: { hinglish: 'Jaldi khao aur room wapas chalo', en: 'Eat fast and save time' },
+        outcomeText: {
+          hinglish: 'Time bacha liya aur energy bhi mil gayi.',
+          en: 'Saved precious minutes and got a quick energy boost.'
+        },
+        effects: { timeCost: 5, hunger: 10, focus: 5 }
+      }
+    ]
+  },
+  {
+    id: 'chai_senior_advice',
+    locations: ['chai'],
+    title: {
+      hinglish: 'Final-Year Senior Ka Free Gyaan Session',
+      en: 'A Final-Year Senior Drops Unsolicited Advice'
+    },
+    description: {
+      hinglish:
+        'Tapri par ek senior chai peete hue bol raha hai: "Bhai demo mein dark mode aur ek graph daal do, full marks pakke!"',
+      en: 'A final-year senior sips chai and says: "Bro, just add one clean chart to your slides — instant A grade!"'
+    },
+    choices: [
+      {
+        id: 'take_tip',
+        label: { hinglish: 'Smart tip note kar lo', en: 'Jot down the demo tip' },
+        outcomeText: {
+          hinglish: 'Sach mein kaam ka tip tha! Presentation aur solid ho gayi.',
+          en: 'Actually great advice! The presentation looks sharper already.'
+        },
+        effects: { timeCost: 10, coordination: 6, taskDelta: { taskId: 'presentation', amount: 10 } }
+      },
+      {
+        id: 'laugh_and_sip',
+        label: { hinglish: 'Has ke chai enjoy karo', en: 'Laugh along and enjoy your chai' },
+        outcomeText: {
+          hinglish: 'Senior ne sabki chai par jokes maare — mood mast ho gaya.',
+          en: 'The senior traded hilarious campus stories — great vibe boost.'
+        },
+        effects: { timeCost: 10, morale: 10, energy: 6 }
+      }
+    ]
+  },
+  {
+    id: 'terrace_breeze_clarity',
+    locations: ['terrace'],
+    title: {
+      hinglish: 'Sunset Hawa Mein Achanak Idea Click Hua!',
+      en: 'Sunset Breeze Sparks a Clean Breakthrough!'
+    },
+    description: {
+      hinglish:
+        'Terrace par thandi hawa lagte hi woh tricky integration flow bilkul simple dikhne laga.',
+      en: 'Stepping away from the screen worked — the tricky project flow suddenly makes total sense.'
+    },
+    choices: [
+      {
+        id: 'note_on_phone',
+        label: { hinglish: 'Phone notes mein architecture likh lo', en: 'Jot the solution into your phone notes' },
+        outcomeText: {
+          hinglish: 'Room wapas jaate hi seedha implement hoga!',
+          en: 'Clean plan locked in for the second you get back to Room 204!'
+        },
+        effects: { timeCost: 5, focus: 12, coordination: 10, taskDelta: { taskId: 'research', amount: 10 } }
+      },
+      {
+        id: 'just_relax',
+        label: { hinglish: 'Abhi code mat socho, bas sunset dekho', en: 'Do not think about code — just breathe' },
+        outcomeText: {
+          hinglish: 'Dimag ekdum fresh ho gaya — burnout gayab!',
+          en: 'Burnout melted right away — feeling recharged.'
+        },
+        effects: { timeCost: 5, energy: 14, morale: 10 }
       }
     ]
   }

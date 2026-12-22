@@ -52,6 +52,13 @@ export class Teammate {
     this.refreshLabel();
   }
 
+  public setPosition(x: number, y: number): void {
+    this.baseY = y;
+    this.sprite.setPosition(x, y);
+    this.sprite.setDepth(100 + Math.round(y));
+    this.label.setPosition(x, y - 104);
+  }
+
   public updateLanguage(language: Language): void {
     this.currentLanguage = language;
     this.refreshLabel();

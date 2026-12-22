@@ -15,8 +15,11 @@ export function maybeTriggerRandomEvent(): RandomEventDefinition | null {
   }
 
   const completion = getOverallProjectCompletion();
+  const currentLoc = s.currentLocation;
   const eligible = RANDOM_EVENTS.filter((ev) => {
     if (s.seenEvents.includes(ev.id)) return false;
+    if (ev.locations && !ev.locations.includes(currentLoc)) return false;
+    if (!ev.locations && currentLoc !== 'hostel') return false;
     if (ev.minProgress !== undefined && completion < ev.minProgress) return false;
     if (ev.maxTimeRemaining !== undefined && s.timeRemaining > ev.maxTimeRemaining) return false;
     return true;

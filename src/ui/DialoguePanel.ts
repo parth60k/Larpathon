@@ -1,6 +1,10 @@
 import { CHARACTERS } from '../data/characters';
 import { DOOR_TEASER_TEXT, TEAMMATE_DIALOGUES } from '../data/dialogue/phase2Dialogue';
 import {
+  LOCATION_CONVERSATIONS,
+  type LocationConversationChoice
+} from '../data/dialogue/phase3Dialogue';
+import {
   getLocale,
   type ChoiceStyle,
   type InteractableId,
@@ -147,6 +151,26 @@ export class DialoguePanelUI {
     return id === 'gamer' || id === 'loverboy' || id === 'vibeManager';
   }
 
+  private isLocationTalk(
+    id: InteractableId
+  ): id is 'mess_banter' | 'chai_talk' | 'terrace_talk' {
+    return id === 'mess_banter' || id === 'chai_talk' || id === 'terrace_talk';
+  }
+
+  private handleLocationChoice(choice: LocationConversationChoice): void {
+    if (this.choiceMade) return;
+    this.choiceMade = true;
+    this.currentReply = choice.reply;
+    if (choice.callbackFlag) {
+      gameState.addHistoryFlag(choice.callbackFlag);
+    }
+    applyStatEffects(choice.effects);
+    advanceTime(choice.effects.timeCost ?? 15);
+    const lang = gameState.getLanguage();
+    gameBus.emit('toast:show', choice.label[lang]);
+    this.render();
+  }
+
   public open(id: InteractableId): void {
     this.activeId = id;
     this.currentReply = null;
@@ -245,6 +269,52 @@ export class DialoguePanelUI {
     const s = gameState.getState();
     const lang = s.language;
     const t = getLocale(lang);
+
+    if (this.isLocationTalk(this.activeId)) {
+      const pack = LOCATION_CONVERSATIONS[this.activeId];
+      const speakerDef = CHARACTERS[pack.speakerId];
+      const speakerMeta = t.characters[pack.speakerId];
+
+      this.speakerDotEl.style.backgroundColor = speakerDef.accentColor;
+      this.speakerNameEl.textContent = speakerMeta.name;
+      this.speakerRoleEl.textContent = `· ${speakerMeta.role}`;
+      this.moodPillEl.textContent =
+        s.currentLocation === 'mess'
+          ? t.hud.locationMess
+          : s.currentLocation === 'chai'
+            ? t.hud.locationChai
+            : t.hud.locationTerrace;
+
+      let openingLine = pack.opening[lang];
+      for (let i = s.history.length - 1; i >= 0; i -= 1) {
+        const flag = s.history[i];
+        if (pack.callbackOpenings[flag]) {
+          openingLine = pack.callbackOpenings[flag][lang];
+          break;
+        }
+      }
+      this.textEl.textContent = this.currentReply ? this.currentReply[lang] : openingLine;
+
+      this.choicesRowEl.replaceChildren();
+      if (!this.choiceMade) {
+        for (const ch of pack.choices) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-sm choice-btn choice-support';
+          btn.textContent = ch.label[lang];
+          btn.addEventListener('click', () => {
+            btn.blur();
+            this.handleLocationChoice(ch);
+          });
+          this.choicesRowEl.appendChild(btn);
+        }
+      }
+
+      this.assignSectionEl.classList.add('hidden');
+      this.hintEl.textContent = t.dialogue.hint;
+      this.closeBtnEl.textContent = t.dialogue.closeButton;
+      return;
+    }
 
     if (!this.isTeammate(this.activeId)) {
       // Corridor Door teaser

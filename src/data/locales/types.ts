@@ -11,7 +11,14 @@ export type InteractableId =
   | 'laptop'
   | 'door'
   | 'bed'
-  | 'phone';
+  | 'phone'
+  | 'mess_counter'
+  | 'mess_banter'
+  | 'chai_counter'
+  | 'chai_talk'
+  | 'terrace_bench'
+  | 'terrace_talk'
+  | 'return_hostel';
 
 export type TaskId = 'research' | 'backend' | 'frontend' | 'presentation' | 'integration';
 
@@ -37,6 +44,9 @@ export interface LocaleDictionary {
   };
   hud: {
     locationHostel: string;
+    locationMess: string;
+    locationChai: string;
+    locationTerrace: string;
     deadlineLabel: string;
     progressLabel: string;
     hungerLabel: string;
@@ -110,6 +120,32 @@ export interface LocaleDictionary {
     runSummaryTime: string;
     runSummaryMorale: string;
     playAgainButton: string;
+    travelHeading: string;
+    travelSubheading: string;
+    travelMessTitle: string;
+    travelMessDesc: string;
+    travelChaiTitle: string;
+    travelChaiDesc: string;
+    travelTerraceTitle: string;
+    travelTerraceDesc: string;
+    messHeading: string;
+    messSubheading: string;
+    messThaliTitle: string;
+    messThaliDesc: string;
+    messSnackTitle: string;
+    messSnackDesc: string;
+    chaiHeading: string;
+    chaiSubheading: string;
+    chaiCuttingTitle: string;
+    chaiCuttingDesc: string;
+    chaiBunTitle: string;
+    chaiBunDesc: string;
+    terraceHeading: string;
+    terraceSubheading: string;
+    terraceSunsetTitle: string;
+    terraceSunsetDesc: string;
+    terraceBreatheTitle: string;
+    terraceBreatheDesc: string;
   };
   tasks: Record<
     TaskId,
@@ -133,5 +169,12 @@ export interface LocaleDictionary {
     door: string;
     bed: string;
     phone: string;
+    mess_counter: string;
+    mess_banter: string;
+    chai_counter: string;
+    chai_talk: string;
+    terrace_bench: string;
+    terrace_talk: string;
+    return_hostel: string;
   };
 }

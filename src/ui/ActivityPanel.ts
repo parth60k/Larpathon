@@ -12,7 +12,16 @@ import {
 } from '../game/systems/TaskSystem';
 import { advanceTime, formatTimeRemaining } from '../game/systems/TimeSystem';
 
-type ModalMode = 'laptop' | 'bed' | 'phone' | 'run_summary' | null;
+type ActivityKind =
+  | 'laptop'
+  | 'bed'
+  | 'phone'
+  | 'travel'
+  | 'mess_counter'
+  | 'chai_counter'
+  | 'terrace_bench';
+
+type ModalMode = ActivityKind | 'run_summary' | null;
 
 export class ActivityPanelUI {
   private backdrop: HTMLDivElement;
@@ -73,7 +82,7 @@ export class ActivityPanelUI {
     });
   }
 
-  public open(kind: 'laptop' | 'bed' | 'phone'): void {
+  public open(kind: ActivityKind): void {
     this.mode = kind;
     syncTaskStatuses();
     this.backdrop.classList.remove('hidden');
@@ -102,6 +111,14 @@ export class ActivityPanelUI {
       this.renderBed();
     } else if (this.mode === 'phone') {
       this.renderPhone();
+    } else if (this.mode === 'travel') {
+      this.renderTravel();
+    } else if (this.mode === 'mess_counter') {
+      this.renderMess();
+    } else if (this.mode === 'chai_counter') {
+      this.renderChai();
+    } else if (this.mode === 'terrace_bench') {
+      this.renderTerrace();
     } else if (this.mode === 'run_summary') {
       this.renderRunSummary();
     }
@@ -331,6 +348,98 @@ export class ActivityPanelUI {
       })
     );
 
+    this.card.appendChild(grid);
+  }
+
+  private renderTravel(): void {
+    const t = getLocale(gameState.getLanguage());
+    this.appendHeader(t.activities.travelHeading, t.activities.travelSubheading);
+
+    const grid = document.createElement('div');
+    grid.className = 'action-cards-grid';
+    grid.append(
+      this.createActionCard(t.activities.travelMessTitle, t.activities.travelMessDesc, () => {
+        this.close(true, false);
+        gameBus.emit('location:travel', 'mess');
+      }),
+      this.createActionCard(t.activities.travelChaiTitle, t.activities.travelChaiDesc, () => {
+        this.close(true, false);
+        gameBus.emit('location:travel', 'chai');
+      }),
+      this.createActionCard(t.activities.travelTerraceTitle, t.activities.travelTerraceDesc, () => {
+        this.close(true, false);
+        gameBus.emit('location:travel', 'terrace');
+      })
+    );
+    this.card.appendChild(grid);
+  }
+
+  private renderMess(): void {
+    const t = getLocale(gameState.getLanguage());
+    this.appendHeader(t.activities.messHeading, t.activities.messSubheading);
+
+    const grid = document.createElement('div');
+    grid.className = 'action-cards-grid';
+    grid.append(
+      this.createActionCard(t.activities.messThaliTitle, t.activities.messThaliDesc, () => {
+        applyStatEffects({ hunger: 48, energy: 14, morale: 4 });
+        advanceTime(25);
+        gameBus.emit('toast:show', `${t.activities.messThaliTitle} • +48 ${t.hud.hungerLabel}`);
+        if (gameState.getState().runStatus === 'playing') this.close(true, true);
+      }),
+      this.createActionCard(t.activities.messSnackTitle, t.activities.messSnackDesc, () => {
+        applyStatEffects({ hunger: 24, energy: 8, morale: 6 });
+        advanceTime(15);
+        gameBus.emit('toast:show', `${t.activities.messSnackTitle} • +24 ${t.hud.hungerLabel}`);
+        if (gameState.getState().runStatus === 'playing') this.close(true, true);
+      })
+    );
+    this.card.appendChild(grid);
+  }
+
+  private renderChai(): void {
+    const t = getLocale(gameState.getLanguage());
+    this.appendHeader(t.activities.chaiHeading, t.activities.chaiSubheading);
+
+    const grid = document.createElement('div');
+    grid.className = 'action-cards-grid';
+    grid.append(
+      this.createActionCard(t.activities.chaiCuttingTitle, t.activities.chaiCuttingDesc, () => {
+        applyStatEffects({ morale: 16, trust: 10, energy: 12, hunger: 8 });
+        advanceTime(20);
+        gameBus.emit('toast:show', `${t.activities.chaiCuttingTitle} • Morale +16, Trust +10`);
+        if (gameState.getState().runStatus === 'playing') this.close(true, true);
+      }),
+      this.createActionCard(t.activities.chaiBunTitle, t.activities.chaiBunDesc, () => {
+        applyStatEffects({ hunger: 26, energy: 14, morale: 12 });
+        advanceTime(25);
+        gameBus.emit('toast:show', `${t.activities.chaiBunTitle} • +26 ${t.hud.hungerLabel}`);
+        if (gameState.getState().runStatus === 'playing') this.close(true, true);
+      })
+    );
+    this.card.appendChild(grid);
+  }
+
+  private renderTerrace(): void {
+    const t = getLocale(gameState.getLanguage());
+    this.appendHeader(t.activities.terraceHeading, t.activities.terraceSubheading);
+
+    const grid = document.createElement('div');
+    grid.className = 'action-cards-grid';
+    grid.append(
+      this.createActionCard(t.activities.terraceSunsetTitle, t.activities.terraceSunsetDesc, () => {
+        applyStatEffects({ energy: 22, focus: 18, morale: 14 });
+        advanceTime(25);
+        gameBus.emit('toast:show', `${t.activities.terraceSunsetTitle} • Energy +22, Focus +18`);
+        if (gameState.getState().runStatus === 'playing') this.close(true, true);
+      }),
+      this.createActionCard(t.activities.terraceBreatheTitle, t.activities.terraceBreatheDesc, () => {
+        applyStatEffects({ focus: 10, morale: 10, energy: 6 });
+        advanceTime(10);
+        gameBus.emit('toast:show', `${t.activities.terraceBreatheTitle} • Focus +10, Morale +10`);
+        if (gameState.getState().runStatus === 'playing') this.close(true, true);
+      })
+    );
     this.card.appendChild(grid);
   }
 

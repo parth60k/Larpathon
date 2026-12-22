@@ -122,5 +122,26 @@ Initialized the Git repository connected to `https://github.com/parth60k/Larpath
 - `npm run test:wasd`: Passed 12/12 individual key movement checks (`w/a/s/d`, `W/A/S/D`, Arrows) with 0 console errors.
 - End-to-end Phase 2 browser verification: Verified redesigned hostel room, Laptop Project Board (5 milestones, dependency locks, teammate assignment, personal work updating deadline `12h 00m → 11h 15m` and project `5% → 19%`), Phone/Snacks interaction, and 0 console errors.
 
+---
+
+## 2026-12-22 — Phase 3: Mess, Chai Tapri & Hostel Terrace
+
+### Changes Implemented
+- **New Illustrated Props (`src/game/assets/LocationArt.ts`)**: Added Canvas2D textures for Mess (`prop_mess_counter`, `prop_mess_table`, `prop_water_cooler`), Chai Tapri (`prop_chai_stall`, `prop_chai_bench`, `prop_chai_stool`), and Terrace (`prop_water_tank`, `prop_terrace_bench`, `prop_potted_plant`).
+- **Three Walkable Locations**:
+  - `MessScene.ts`: Stainless-steel serving counter, 3 dining tables with steel thalis, water cooler, menu board, Gamer & Vibe Manager banter, and Full Hostel Thali / Quick Samosa & Chai eating actions.
+  - `ChaiScene.ts`: Twilight roadside chai tapri with warm glowing string lights, awning, kettle & cutting glass rack, benches, stools, Loverboy & Vibe Manager hangout, Cutting Chai / Bun Maska orders, and Gossip / Playful Roast / 2 AM Philosophy conversation choices with callbacks.
+  - `TerraceScene.ts`: Sunset rooftop with distant campus silhouettes, safe chest-high parapet, overhead black water tank, potted plants, sunset bench, drifting breeze particles, and quiet heartfelt rooftop talks.
+- **Connected Campus Transitions**: Hostel Corridor Door opens the Campus Travel Menu (`Mess 10m`, `Chai Tapri 10m`, `Terrace 5m`); each location has a bottom exit (`🏠`) returning to Room 204 while preserving all state (deadline, meters, tasks, teammate assignments, history, language).
+- **Location-Specific Random Events**: Added Mess, Chai Tapri, and Terrace events in `src/data/events/randomEvents.ts` and location-aware filtering in `EventSystem.ts`.
+
+### Verification
+- `npm run typecheck`: Passed (0 errors).
+- `npm run lint`: Passed (0 errors/warnings).
+- `npm run build`: Passed (`dist/` built cleanly).
+- `npm run test:wasd`: Passed 12/12 individual W/A/S/D and Arrow movement checks with 0 console errors.
+- `npm run test:phase3`: Passed full 4-location tour (`Room 204 → Hostel Mess → Room 204 → Chai Tapri → Room 204 → Hostel Terrace → Room 204`), verifying WASD movement inside every location, HUD location updates, deadline/hunger persistence across transitions, and 0 console errors.
+
+
 
 

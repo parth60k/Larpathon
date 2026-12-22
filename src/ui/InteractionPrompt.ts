@@ -24,7 +24,18 @@ export class InteractionPromptUI {
     this.button.addEventListener('click', () => {
       if (this.activePrompt && !this.suppressed) {
         const id = this.activePrompt.id;
-        if (id === 'laptop' || id === 'bed' || id === 'phone') {
+        if (id === 'return_hostel') {
+          gameBus.emit('location:travel', 'hostel');
+        } else if (id === 'door') {
+          gameBus.emit('activity:open', 'travel');
+        } else if (
+          id === 'laptop' ||
+          id === 'bed' ||
+          id === 'phone' ||
+          id === 'mess_counter' ||
+          id === 'chai_counter' ||
+          id === 'terrace_bench'
+        ) {
           gameBus.emit('activity:open', id);
         } else {
           gameBus.emit('dialogue:open', id);

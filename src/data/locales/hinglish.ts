@@ -21,6 +21,9 @@ export const hinglishLocale: LocaleDictionary = {
   },
   hud: {
     locationHostel: 'Room 204',
+    locationMess: 'Hostel Mess',
+    locationChai: 'Chai Tapri',
+    locationTerrace: 'Hostel Terrace',
     deadlineLabel: 'Deadline',
     progressLabel: 'Project',
     hungerLabel: 'Bhookh',
@@ -98,7 +101,33 @@ export const hinglishLocale: LocaleDictionary = {
     runSummaryProject: 'Project Completion',
     runSummaryTime: 'Bacha Hua Time',
     runSummaryMorale: 'Team Morale',
-    playAgainButton: 'Naya Run Shuru Karo'
+    playAgainButton: 'Naya Run Shuru Karo',
+    travelHeading: 'Campus Mein Kahan Jaana Hai?',
+    travelSubheading: 'Room 204 se bahar niklo — har jagah ka apna fayda aur time cost hai.',
+    travelMessTitle: 'Hostel Mess (10m)',
+    travelMessDesc: 'Proper thali khao aur bhookh mitao.',
+    travelChaiTitle: 'Chai Tapri (10m)',
+    travelChaiDesc: 'Cutting chai, gossip, roast aur morale boost.',
+    travelTerraceTitle: 'Hostel Terrace (5m)',
+    travelTerraceDesc: 'Sunset hawa, shaanti aur focus/energy recovery.',
+    messHeading: 'Hostel Mess — Serving Counter',
+    messSubheading: 'Steel thali uthao! Khana thoda unpredictable hai, par pet zaroor bharega.',
+    messThaliTitle: 'Full Hostel Thali (25m)',
+    messThaliDesc: '+48 Bhookh, +14 Energy, +4 Morale',
+    messSnackTitle: 'Quick Samosa & Chai (15m)',
+    messSnackDesc: '+24 Bhookh, +8 Energy, +6 Morale',
+    chaiHeading: 'Sharma Chai Tapri',
+    chaiSubheading: 'Garam kettle, cutting glasses aur campus ki sabse best evening vibe.',
+    chaiCuttingTitle: 'Squad Cutting Chai Round (20m)',
+    chaiCuttingDesc: '+16 Morale, +10 Trust, +12 Energy, +8 Bhookh',
+    chaiBunTitle: 'Adrak Chai & Bun Maska (25m)',
+    chaiBunDesc: '+26 Bhookh, +14 Energy, +12 Morale',
+    terraceHeading: 'Hostel Terrace — Sunset Spot',
+    terraceSubheading: 'Shaam ki thandi hawa aur door campus ki lights — dimaag reset karne ki best jagah.',
+    terraceSunsetTitle: 'Sunset Breeze Break (25m)',
+    terraceSunsetDesc: '+22 Energy, +18 Focus, +14 Morale',
+    terraceBreatheTitle: '10-Min Quiet Reset (10m)',
+    terraceBreatheDesc: '+10 Focus, +10 Morale, +6 Energy'
   },
   tasks: {
     research: {
@@ -156,8 +185,15 @@ export const hinglishLocale: LocaleDictionary = {
   },
   objects: {
     laptop: 'Study Desk & Laptop',
-    door: 'Hostel Corridor Door',
+    door: 'Corridor Door (Campus Travel)',
     bed: 'Hostel Bed',
-    phone: 'Phone & Snacks Corner'
+    phone: 'Phone & Snacks Corner',
+    mess_counter: 'Mess Serving Counter',
+    mess_banter: 'Teammates at Mess Table',
+    chai_counter: 'Chai Tapri Counter',
+    chai_talk: 'Tapri Adda (Talk)',
+    terrace_bench: 'Sunset Terrace Bench',
+    terrace_talk: 'Quiet Rooftop Talk',
+    return_hostel: 'Back to Hostel Room 204'
   }
 };

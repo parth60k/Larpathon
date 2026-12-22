@@ -157,6 +157,11 @@ export class HUDUI {
       this.render();
     });
 
+    gameBus.on('scene:location-ready', () => {
+      this.container.classList.remove('hidden');
+      this.render();
+    });
+
     gameBus.on('scene:title-ready', () => {
       this.container.classList.add('hidden');
     });
@@ -182,7 +187,15 @@ export class HUDUI {
     const s = gameState.getState();
     const t = getLocale(s.language);
 
-    this.locationTextEl.textContent = t.hud.locationHostel;
+    const locLabel =
+      s.currentLocation === 'mess'
+        ? t.hud.locationMess
+        : s.currentLocation === 'chai'
+          ? t.hud.locationChai
+          : s.currentLocation === 'terrace'
+            ? t.hud.locationTerrace
+            : t.hud.locationHostel;
+    this.locationTextEl.textContent = locLabel;
     this.deadlineLabelEl.textContent = t.hud.deadlineLabel;
     this.deadlineValueEl.textContent = formatTimeRemaining(
       s.timeRemaining,

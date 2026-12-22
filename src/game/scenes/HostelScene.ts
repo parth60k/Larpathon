@@ -5,6 +5,7 @@ import { Teammate, type TeammateId } from '../entities/Teammate';
 import { gameBus } from '../events/GameBus';
 import { InteractionManager } from '../interactions/InteractionManager';
 import { gameState } from '../systems/GameState';
+import { advanceTime } from '../systems/TimeSystem';
 import { focusGameCanvas } from '../utils/focusCanvas';
 
 const WORLD_WIDTH = 1280;
@@ -36,6 +37,7 @@ export class HostelScene extends Phaser.Scene {
   }
 
   public create(): void {
+    gameState.getState().currentLocation = 'hostel';
     this.teammates = [];
     this.interactBeacons = [];
     this.fairyBulbs = [];
@@ -243,6 +245,18 @@ export class HostelScene extends Phaser.Scene {
       gameBus.on('language:changed', (lang) => {
         for (const npc of this.teammates) {
           npc.updateLanguage(lang);
+        }
+      }),
+      gameBus.on('location:travel', (dest) => {
+        if (dest === 'mess') {
+          advanceTime(10);
+          this.scene.start('MessScene');
+        } else if (dest === 'chai') {
+          advanceTime(10);
+          this.scene.start('ChaiScene');
+        } else if (dest === 'terrace') {
+          advanceTime(5);
+          this.scene.start('TerraceScene');
         }
       }),
       gameBus.on('ui:return-title', () => {

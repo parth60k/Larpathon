@@ -1,6 +1,6 @@
 import type { RandomEventDefinition } from '../../data/events/randomEvents';
 import type { InteractableId, Language } from '../../data/locales';
-import type { RunStatus } from '../systems/GameState';
+import type { LocationId, RunStatus } from '../systems/GameState';
 
 export interface ActivePromptPayload {
   id: InteractableId;
@@ -15,11 +15,13 @@ type EventMap = {
   'ui:open-settings': void;
   'ui:close-settings': void;
   'scene:hostel-ready': void;
+  'scene:location-ready': LocationId;
   'scene:title-ready': void;
+  'location:travel': LocationId;
   'interaction:prompt': ActivePromptPayload | null;
   'dialogue:open': InteractableId;
   'dialogue:close': void;
-  'activity:open': 'laptop' | 'bed' | 'phone';
+  'activity:open': 'laptop' | 'bed' | 'phone' | 'travel' | 'mess_counter' | 'chai_counter' | 'terrace_bench';
   'activity:close': void;
   'event:open': RandomEventDefinition;
   'event:close': void;
