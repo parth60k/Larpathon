@@ -7,6 +7,8 @@ export interface InteractableTarget {
   kind: 'npc' | 'object';
   x: number;
   y: number;
+  ringX?: number;
+  ringY?: number;
   radius: number;
 }
 
@@ -19,7 +21,8 @@ export class InteractionManager {
   private keySpace: Phaser.Input.Keyboard.Key;
 
   constructor(scene: Phaser.Scene) {
-    this.ring = scene.add.image(0, 0, 'prop_interact_ring').setDepth(12).setVisible(false);
+    // Ground-level elliptical highlight ring beneath Y-sorted characters
+    this.ring = scene.add.image(0, 0, 'prop_interact_ring').setDepth(22).setVisible(false);
 
     const keyboard = scene.input.keyboard;
     if (!keyboard) {
@@ -43,7 +46,6 @@ export class InteractionManager {
 
   public update(playerX: number, playerY: number, time: number): void {
     if (this.locked) {
-      // Clear JustDown state while dialogue/settings are open so closing doesn't immediately re-trigger
       Phaser.Input.Keyboard.JustDown(this.keyE);
       Phaser.Input.Keyboard.JustDown(this.keySpace);
       return;
@@ -71,7 +73,10 @@ export class InteractionManager {
     if (this.activeTarget) {
       const pulse = 1 + Math.sin(time * 0.006) * 0.07;
       this.ring
-        .setPosition(this.activeTarget.x, this.activeTarget.y + 12)
+        .setPosition(
+          this.activeTarget.ringX ?? this.activeTarget.x,
+          this.activeTarget.ringY ?? this.activeTarget.y
+        )
         .setScale(pulse)
         .setVisible(true);
 

@@ -3,40 +3,28 @@ import { gameBus } from '../events/GameBus';
 
 export class TitleScene extends Phaser.Scene {
   private unsubscribers: Array<() => void> = [];
-  private fan?: Phaser.GameObjects.Image;
+  private fanShadow?: Phaser.GameObjects.Image;
+  private bg?: Phaser.GameObjects.Graphics;
 
   constructor() {
     super({ key: 'TitleScene' });
   }
 
   public create(): void {
-    const { width, height } = this.scale;
     this.cameras.main.setBackgroundColor('#e9d7b8');
+    this.bg = this.add.graphics();
+    this.fanShadow = this.add
+      .image(this.scale.width * 0.5, this.scale.height * 0.5, 'prop_fan_shadow')
+      .setAlpha(0.08)
+      .setScale(2.1);
 
-    const bg = this.add.graphics();
-    // Warm tiled hostel floor backdrop behind the title overlay
-    bg.fillStyle(0xf1e2c6, 1);
-    bg.fillRect(0, 0, width, height);
+    this.drawBackdrop(this.scale.width, this.scale.height);
 
-    bg.lineStyle(1, 0xddcaa7, 0.7);
-    for (let x = 0; x < width; x += 64) {
-      bg.lineBetween(x, 0, x, height);
-    }
-    for (let y = 0; y < height; y += 64) {
-      bg.lineBetween(0, y, width, y);
-    }
-
-    // Warm rug motif in the background
-    bg.fillStyle(0xc96a4b, 0.35);
-    bg.fillRoundedRect(width * 0.2, height * 0.22, width * 0.6, height * 0.56, 24);
-    bg.lineStyle(4, 0x2d221c, 0.25);
-    bg.strokeRoundedRect(width * 0.2, height * 0.22, width * 0.6, height * 0.56, 24);
-
-    // Subtle spinning ceiling fan silhouette
-    this.fan = this.add
-      .image(width * 0.5, height * 0.5, 'prop_fan')
-      .setAlpha(0.28)
-      .setScale(1.8);
+    const onResize = (gameSize: Phaser.Structs.Size): void => {
+      this.drawBackdrop(gameSize.width, gameSize.height);
+      this.fanShadow?.setPosition(gameSize.width * 0.5, gameSize.height * 0.5);
+    };
+    this.scale.on('resize', onResize);
 
     const offStart = gameBus.on('ui:start-game', () => {
       this.scene.start('HostelScene');
@@ -44,6 +32,7 @@ export class TitleScene extends Phaser.Scene {
     this.unsubscribers.push(offStart);
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off('resize', onResize);
       for (const unsub of this.unsubscribers) {
         unsub();
       }
@@ -53,9 +42,33 @@ export class TitleScene extends Phaser.Scene {
     gameBus.emit('scene:title-ready', undefined);
   }
 
+  private drawBackdrop(width: number, height: number): void {
+    if (!this.bg) return;
+    this.bg.clear();
+
+    // Warm terrazzo floor backdrop behind the title overlay
+    this.bg.fillStyle(0xf2e3c8, 1);
+    this.bg.fillRect(0, 0, width, height);
+
+    // Very subtle tile lines
+    this.bg.lineStyle(1, 0xd8c39e, 0.22);
+    for (let x = 0; x < width; x += 72) {
+      this.bg.lineBetween(x, 0, x, height);
+    }
+    for (let y = 0; y < height; y += 72) {
+      this.bg.lineBetween(0, y, width, y);
+    }
+
+    // Warm woven dhurrie motif in center
+    this.bg.fillStyle(0xcf7254, 0.3);
+    this.bg.fillRoundedRect(width * 0.18, height * 0.2, width * 0.64, height * 0.6, 24);
+    this.bg.lineStyle(3, 0x2d221c, 0.2);
+    this.bg.strokeRoundedRect(width * 0.18, height * 0.2, width * 0.64, height * 0.6, 24);
+  }
+
   public update(_time: number, delta: number): void {
-    if (this.fan) {
-      this.fan.rotation += delta * 0.0012;
+    if (this.fanShadow) {
+      this.fanShadow.rotation += delta * 0.0011;
     }
   }
 }

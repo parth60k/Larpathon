@@ -51,3 +51,31 @@ Initialized the Git repository connected to `https://github.com/parth60k/Larpath
 - Gameplay systems (meters, countdown timer, 5 project milestones, task assignments, choices, random events) are intentionally deferred to **Phase 2**.
 - Additional locations (Mess, Chai Tapri, Terrace) are intentionally deferred to **Phase 3**.
 - AI dialogue endpoint is intentionally deferred to **Phase 4**.
+
+---
+
+## 2026-12-22 — Phase 1 Visual Refinement Pass
+
+### Changes Implemented
+1. **Lived-in Hostel Environment (`HostelScene.ts`, `PlaceholderArt.ts`)**:
+   - Upgraded both hostel beds with wooden/iron frames, patterned checked bedsheets, rumpled blankets with folds, skewed pillows, tossed hoodie, charging phone, and open textbook/highlighter.
+   - Upgraded study desk with glowing laptop (code/slides), stacked engineering textbooks, spiral notebook, sticky notes, pen stand, steel & plastic water bottles, cutting chai mug, snack wrapper, and floor extension board (`spike buster`) wired to the wall switchboard/fan regulator.
+   - Added back-wall hostel details: corkboard with pinned timetable/deadline notes, retro poster, tube light fixture, wall hook with hanging towel, grilled window with pulled curtains and golden-hour sunlight spill.
+   - Added walkable floor details: chappals/sliders, sneakers, two backpacks, snack packets, mesh dustbin with crumpled paper balls, overflowing laundry basket with stray clothes, and a striped woven Indian dhurrie/rug with fringe tassels.
+2. **Illustrated 2D Characters & Idle Animations (`PlaceholderArt.ts`, `Player.ts`, `Teammate.ts`)**:
+   - Rebuilt Player (Academic Weapon) and all three NPCs (Gamer, Loverboy, Vibe Manager) as `92×108` Canvas2D hand-drawn cartoon characters with distinct hairstyles, outfits, silhouettes, props (backpack/glasses, headphones/handheld, phone call, steaming cutting chai), and 2-frame idle animations.
+3. **Room Composition, Framing & Ceiling Fan Fix (`HostelScene.ts`, `config.ts`, `main.css`)**:
+   - Standardized room framing (`1280×740`) with responsive camera zoom fitting any desktop viewport without clipping furniture or leaving a dark right-hand strip.
+   - Replaced the overlapping overhead ceiling fan sprite with a subtle rotating floor ceiling-fan shadow (`alpha: 0.065`, depth `3`) so the player never overlaps a fan visually.
+4. **Y-Sorting & Shadows (`Player.ts`, `Teammate.ts`, `HostelScene.ts`)**:
+   - Switched furniture and characters to foot-anchored Y-sorting (`depth = 100 + baseY`) with soft contact shadows and footprint colliders so characters walk naturally behind or in front of beds, desk, almirah, and NPCs.
+5. **Subtle Terrazzo Floor & Interaction Readability (`HostelScene.ts`, `Teammate.ts`, `InteractionManager.ts`)**:
+   - Reduced floor grid prominence to faint tile seams (`alpha: 0.16`) plus organic terrazzo speckles and wall ambient occlusion.
+   - Added subtle floating icon beacons on interactable objects (laptop, bed, door), `💬`/`✓` indicators on NPC name tags, and a grounded golden proximity highlight ellipse.
+
+### Verification
+- `npm run typecheck`: Passed (0 errors).
+- `npm run lint`: Passed (0 errors/warnings).
+- `npm run build`: Passed (`dist/` built cleanly).
+- **Browser screenshot capture**: Blocked because Chrome remote debugging (`DevToolsActivePort`) is not enabled on the host machine; dev server left running at `http://localhost:5173` for direct inspection.
+

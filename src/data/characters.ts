@@ -18,7 +18,7 @@ export const CHARACTERS: Record<CharacterId, CharacterDefinition> = {
     shirtHex: 0x2e8695,
     accentHex: 0xf4c95d,
     spawnX: 640,
-    spawnY: 470
+    spawnY: 418
   },
   gamer: {
     id: 'gamer',
@@ -26,8 +26,8 @@ export const CHARACTERS: Record<CharacterId, CharacterDefinition> = {
     accentColor: '#7c52b8',
     shirtHex: 0x7c52b8,
     accentHex: 0x4de1c1,
-    spawnX: 290,
-    spawnY: 365
+    spawnX: 332,
+    spawnY: 368
   },
   loverboy: {
     id: 'loverboy',
@@ -35,8 +35,8 @@ export const CHARACTERS: Record<CharacterId, CharacterDefinition> = {
     accentColor: '#d95d5d',
     shirtHex: 0xd95d5d,
     accentHex: 0xffe0b2,
-    spawnX: 985,
-    spawnY: 310
+    spawnX: 980,
+    spawnY: 268
   },
   vibeManager: {
     id: 'vibeManager',
@@ -44,7 +44,7 @@ export const CHARACTERS: Record<CharacterId, CharacterDefinition> = {
     accentColor: '#d98c2b',
     shirtHex: 0xe09132,
     accentHex: 0xfff3d1,
-    spawnX: 830,
-    spawnY: 605
+    spawnX: 868,
+    spawnY: 536
   }
 };
