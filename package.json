@@ -13,7 +13,8 @@
     "test:wasd": "node scripts/test-wasd.mjs",
     "test:phase3": "node scripts/test-phase3.mjs",
     "test:onboarding": "node scripts/test-onboarding.mjs",
-    "test:redesign": "node scripts/test-redesign.mjs"
+    "test:redesign": "node scripts/test-redesign.mjs",
+    "test:polish": "node scripts/test-polish.mjs"
   },
   "dependencies": {
     "phaser": "^3.90.0"

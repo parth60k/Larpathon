@@ -1,7 +1,17 @@
 import type { RandomEventDefinition } from '../../data/events/randomEvents';
-import type { InteractableId, Language } from '../../data/locales';
+import type { InteractableId, Language, TeammateId } from '../../data/locales';
 import type { LocationId, RunStatus } from '../systems/GameState';
 import type { OnboardingState } from '../systems/OnboardingSystem';
+
+export type CharacterReactionAnim =
+  | 'smile'
+  | 'reassure'
+  | 'tease'
+  | 'serious'
+  | 'laugh'
+  | 'annoyed'
+  | 'sad'
+  | 'excited';
 
 export interface ActivePromptPayload {
   id: InteractableId;
@@ -26,11 +36,23 @@ type EventMap = {
   'scene:ending-ready': void;
   'location:travel': LocationId;
   'action:sequence': {
-    kind: 'eat' | 'sleep' | 'travel';
+    kind: 'eat' | 'sleep' | 'travel' | 'reels' | 'work' | 'stretch' | 'chai';
     title: string;
     subtitle: string;
     durationMs?: number;
+    skippable?: boolean;
     onComplete: () => void;
+  };
+  'dialogue:react': {
+    teammateId: TeammateId;
+    playerAnim: CharacterReactionAnim;
+    npcAnim: CharacterReactionAnim;
+  };
+  'time:deducted': {
+    fromClock: string;
+    toClock: string;
+    deltaMinutes: number;
+    label: string;
   };
   'interaction:prompt': ActivePromptPayload | null;
   'dialogue:open': InteractableId;

@@ -94,7 +94,13 @@ export const enLocale: LocaleDictionary = {
       'Track 5 project milestones on the Laptop, assign teammates to their strengths, manage Hunger/Energy/Focus, and visit the Mess, Chai Tapri, or Terrace when needed.',
     skipOnboardingButton: 'Skip Onboarding',
     replayOnboardingButton: 'Replay Onboarding',
-    replayIntroButton: 'Replay Story Intro'
+    replayIntroButton: 'Replay Story Intro',
+    audioHeading: 'Sound & Music',
+    masterVolumeLabel: 'Master',
+    musicVolumeLabel: 'Music',
+    sfxVolumeLabel: 'Ambience & SFX',
+    muteLabel: 'Mute',
+    unmuteLabel: 'Unmute'
   },
   onboarding: {
     episodePrefix: 'Episode',
@@ -148,20 +154,28 @@ export const enLocale: LocaleDictionary = {
       support: 'Support / Negotiate'
     },
     moodLabels: {
-      happy: 'Vibing',
-      neutral: 'Chill',
-      irritated: 'Irritated',
-      burnt_out: 'Burnt Out',
+      happy: 'Happy',
+      relaxed: 'Relaxed',
+      neutral: 'Neutral',
+      annoyed: 'Annoyed',
+      stressed: 'Stressed',
+      disappointed: 'Disappointed',
+      excited: 'Excited',
       playful: 'Playful',
-      thoughtful: 'Deep Mode'
+      thoughtful: 'Thoughtful'
     }
   },
   activities: {
     laptopHeading: 'Project Board — Laptop',
     laptopSubheading: 'Complete all five milestones, watch dependencies, and coordinate teammates.',
     workButton: 'Work Myself (45m)',
-    lockedLabel: 'Locked',
-    completeLabel: 'Complete',
+    lockedLabel: 'Blocked',
+    delayedLabel: 'Delayed',
+    inProgressLabel: 'In Progress',
+    unassignedTaskLabel: 'Unassigned',
+    yourTaskLabel: 'Your task',
+    takeOverButton: 'Take Over (45m)',
+    completeLabel: 'Completed',
     bestFitLabel: 'Best fit:',
     assignedPrefix: 'Assigned:',
     assignButton: 'Assign',

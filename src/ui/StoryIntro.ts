@@ -1,4 +1,5 @@
 import { getLocale } from '../data/locales';
+import { audioManager } from '../game/audio/AudioManager';
 import { gameBus } from '../game/events/GameBus';
 import { TitleScene } from '../game/scenes/TitleScene';
 import { gameState } from '../game/systems/GameState';
@@ -127,6 +128,7 @@ export class StoryIntroUI {
     this.replayMode = isReplay;
     this.pageIndex = 0;
     this.overlay.classList.remove('hidden');
+    audioManager.playTrack('intro');
     this.render();
   }
 

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { audioManager } from '../audio/AudioManager';
 import { gameBus } from '../events/GameBus';
 import { gameState } from '../systems/GameState';
 
@@ -85,6 +86,7 @@ export class TitleScene extends Phaser.Scene {
     }
 
     gameBus.emit('scene:title-ready', undefined);
+    audioManager.playTrack('title');
   }
 
   private drawEditorialCover(width: number, height: number): void {

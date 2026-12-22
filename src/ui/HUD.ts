@@ -1,4 +1,5 @@
 import { getLocale } from '../data/locales';
+import { audioManager } from '../game/audio/AudioManager';
 import { gameBus } from '../game/events/GameBus';
 import { gameState } from '../game/systems/GameState';
 import { onboarding } from '../game/systems/OnboardingSystem';
@@ -27,6 +28,9 @@ export class HUDUI {
   private energyMeter!: MeterRefs;
 
   private menuBtnEl!: HTMLButtonElement;
+  private muteBtnEl!: HTMLButtonElement;
+  private timeDeltaEl!: HTMLDivElement;
+  private timeDeltaTimer?: number;
   private cueToastEl!: HTMLDivElement;
   private cueTagEl!: HTMLSpanElement;
   private cueTextEl!: HTMLSpanElement;
@@ -80,14 +84,33 @@ export class HUDUI {
     barsCol.append(hunger.el, energy.el);
     this.cornerPanel.append(topStats, barsCol);
 
-    // Subtle top-right Menu button
+    // Subtle top-right Audio + Menu cluster
+    const topRight = document.createElement('div');
+    topRight.className = 'indie-top-right ui-interactive';
+
+    this.muteBtnEl = document.createElement('button');
+    this.muteBtnEl.type = 'button';
+    this.muteBtnEl.className = 'indie-menu-btn-inline';
+    this.muteBtnEl.addEventListener('click', () => {
+      this.muteBtnEl.blur();
+      audioManager.toggleMute();
+      this.renderAudioButton();
+    });
+
     this.menuBtnEl = document.createElement('button');
     this.menuBtnEl.type = 'button';
-    this.menuBtnEl.className = 'indie-menu-btn ui-interactive';
+    this.menuBtnEl.className = 'indie-menu-btn-inline';
     this.menuBtnEl.addEventListener('click', () => {
       this.menuBtnEl.blur();
+      audioManager.playSfx('ui_click');
       gameBus.emit('ui:open-settings', undefined);
     });
+    topRight.append(this.muteBtnEl, this.menuBtnEl);
+
+    // Compact animated time-deduction badge below corner HUD
+    this.timeDeltaEl = document.createElement('div');
+    this.timeDeltaEl.className = 'time-delta-badge hidden';
+    this.timeDeltaEl.setAttribute('aria-live', 'polite');
 
     // Small temporary contextual story cue (auto-fades; never a permanent dashboard)
     this.cueToastEl = document.createElement('div');
@@ -113,7 +136,13 @@ export class HUDUI {
     this.toastEl.className = 'hud-toast hidden';
     this.toastEl.setAttribute('aria-live', 'polite');
 
-    this.container.append(this.cornerPanel, this.menuBtnEl, this.cueToastEl, this.toastEl);
+    this.container.append(
+      this.cornerPanel,
+      this.timeDeltaEl,
+      topRight,
+      this.cueToastEl,
+      this.toastEl
+    );
     root.appendChild(this.container);
 
     this.render();
@@ -218,6 +247,30 @@ export class HUDUI {
     gameBus.on('toast:show', (msg) => {
       this.showToast(msg);
     });
+
+    gameBus.on('time:deducted', ({ fromClock, toClock, deltaMinutes, label }) => {
+      const h = Math.floor(deltaMinutes / 60);
+      const m = deltaMinutes % 60;
+      const deltaStr = h > 0 ? (m > 0 ? `-${h}h ${m}m` : `-${h}h`) : `-${m}m`;
+      this.timeDeltaEl.textContent = label
+        ? `${fromClock} → ${toClock}  (${deltaStr}) · ${label}`
+        : `${fromClock} → ${toClock}  (${deltaStr})`;
+      this.timeDeltaEl.classList.remove('hidden');
+      if (this.timeDeltaTimer) window.clearTimeout(this.timeDeltaTimer);
+      this.timeDeltaTimer = window.setTimeout(() => {
+        this.timeDeltaEl.classList.add('hidden');
+      }, 2900);
+    });
+
+    audioManager.onSettingsChange(() => {
+      this.renderAudioButton();
+    });
+  }
+
+  private renderAudioButton(): void {
+    const t = getLocale(gameState.getLanguage());
+    const muted = audioManager.getSettings().muted;
+    this.muteBtnEl.textContent = muted ? t.settings.unmuteLabel : t.settings.muteLabel;
   }
 
   public render(): void {
@@ -246,5 +299,6 @@ export class HUDUI {
     this.cornerPanel.classList.toggle('hidden', !showDeadline && !showMeters);
 
     this.menuBtnEl.textContent = t.title.settingsButton;
+    this.renderAudioButton();
   }
 }

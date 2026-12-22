@@ -1,4 +1,5 @@
 import { getAllLocales, getLocale, type Language } from '../data/locales';
+import { audioManager } from '../game/audio/AudioManager';
 import { gameBus } from '../game/events/GameBus';
 import { TitleScene } from '../game/scenes/TitleScene';
 import { gameState } from '../game/systems/GameState';
@@ -27,6 +28,14 @@ export class LanguageSelectorUI {
   private settingsGuideLoopEl!: HTMLParagraphElement;
   private settingsReplayIntroBtn!: HTMLButtonElement;
   private settingsOnboardingBtn!: HTMLButtonElement;
+  private audioHeadingEl!: HTMLHeadingElement;
+  private masterLabelEl!: HTMLLabelElement;
+  private musicLabelEl!: HTMLLabelElement;
+  private sfxLabelEl!: HTMLLabelElement;
+  private masterSlider!: HTMLInputElement;
+  private musicSlider!: HTMLInputElement;
+  private sfxSlider!: HTMLInputElement;
+  private muteToggleBtn!: HTMLButtonElement;
   private settingsBackTitleBtn!: HTMLButtonElement;
   private settingsCloseBtn!: HTMLButtonElement;
 
@@ -211,11 +220,73 @@ export class LanguageSelectorUI {
       this.closeSettings();
     });
 
+    const audioBox = document.createElement('div');
+    audioBox.className = 'settings-guide';
+    this.audioHeadingEl = document.createElement('h3');
+    this.audioHeadingEl.className = 'settings-guide-heading';
+
+    const makeSliderRow = (
+      initial: number,
+      onChange: (val: number) => void
+    ): { row: HTMLDivElement; label: HTMLLabelElement; input: HTMLInputElement } => {
+      const row = document.createElement('div');
+      row.className = 'audio-slider-row';
+      const label = document.createElement('label');
+      label.className = 'audio-slider-label';
+      const input = document.createElement('input');
+      input.type = 'range';
+      input.min = '0';
+      input.max = '100';
+      input.value = String(Math.round(initial * 100));
+      input.className = 'audio-slider';
+      input.addEventListener('input', () => {
+        onChange(Number(input.value) / 100);
+      });
+      row.append(label, input);
+      return { row, label, input };
+    };
+
+    const audioInit = audioManager.getSettings();
+    const masterRow = makeSliderRow(audioInit.masterVolume, (v) =>
+      audioManager.setSettings({ masterVolume: v })
+    );
+    this.masterLabelEl = masterRow.label;
+    this.masterSlider = masterRow.input;
+
+    const musicRow = makeSliderRow(audioInit.musicVolume, (v) =>
+      audioManager.setSettings({ musicVolume: v })
+    );
+    this.musicLabelEl = musicRow.label;
+    this.musicSlider = musicRow.input;
+
+    const sfxRow = makeSliderRow(audioInit.sfxVolume, (v) =>
+      audioManager.setSettings({ sfxVolume: v })
+    );
+    this.sfxLabelEl = sfxRow.label;
+    this.sfxSlider = sfxRow.input;
+
+    this.muteToggleBtn = document.createElement('button');
+    this.muteToggleBtn.type = 'button';
+    this.muteToggleBtn.className = 'btn btn-sm';
+    this.muteToggleBtn.addEventListener('click', () => {
+      audioManager.toggleMute();
+      this.render();
+    });
+
+    audioBox.append(
+      this.audioHeadingEl,
+      masterRow.row,
+      musicRow.row,
+      sfxRow.row,
+      this.muteToggleBtn
+    );
+
     actions.append(this.settingsBackTitleBtn, this.settingsCloseBtn);
     card.append(
       this.settingsTitleEl,
       this.settingsLangGridEl,
       this.settingsNoteEl,
+      audioBox,
       guideBox,
       actions
     );
@@ -383,6 +454,16 @@ export class LanguageSelectorUI {
     this.settingsOnboardingBtn.textContent = onboarding.isComplete()
       ? t.settings.replayOnboardingButton
       : t.settings.skipOnboardingButton;
+
+    const audio = audioManager.getSettings();
+    this.audioHeadingEl.textContent = t.settings.audioHeading;
+    this.masterLabelEl.textContent = t.settings.masterVolumeLabel;
+    this.musicLabelEl.textContent = t.settings.musicVolumeLabel;
+    this.sfxLabelEl.textContent = t.settings.sfxVolumeLabel;
+    this.masterSlider.value = String(Math.round(audio.masterVolume * 100));
+    this.musicSlider.value = String(Math.round(audio.musicVolume * 100));
+    this.sfxSlider.value = String(Math.round(audio.sfxVolume * 100));
+    this.muteToggleBtn.textContent = audio.muted ? t.settings.unmuteLabel : t.settings.muteLabel;
     this.settingsBackTitleBtn.textContent = t.settings.backToTitleButton;
     this.settingsCloseBtn.textContent = t.settings.closeButton;
 

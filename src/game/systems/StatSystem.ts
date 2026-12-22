@@ -6,11 +6,25 @@ export function clampMeter(value: number): number {
   return Math.max(0, Math.min(100, Math.round(value)));
 }
 
-export function deriveMood(energy: number, trust: number, teamMorale: number): MoodId {
-  if (energy <= 25) return 'burnt_out';
-  if (trust <= 38 || teamMorale <= 35) return 'irritated';
-  if (trust >= 70 && teamMorale >= 65) return 'happy';
+export function deriveMood(
+  energy: number,
+  trust: number,
+  teamMorale: number,
+  currentMood?: MoodId
+): MoodId {
+  if (energy <= 24) return 'stressed';
+  if (trust <= 32) return 'disappointed';
+  if (trust <= 44 || teamMorale <= 36) return 'annoyed';
+  if (trust >= 82 && teamMorale >= 76 && energy >= 55) return 'excited';
+  if (trust >= 70 && teamMorale >= 66) return 'happy';
+  if (currentMood === 'relaxed' && trust >= 55) return 'relaxed';
   return 'neutral';
+}
+
+export function setTeammateEmotion(id: TeammateId, mood: MoodId): void {
+  const s = gameState.getState();
+  s.teammates[id].mood = mood;
+  gameState.saveProgress();
 }
 
 export function refreshAllTeammateMoods(): void {
@@ -18,7 +32,7 @@ export function refreshAllTeammateMoods(): void {
   const ids: TeammateId[] = ['gamer', 'loverboy', 'vibeManager'];
   for (const id of ids) {
     const tm = s.teammates[id];
-    tm.mood = deriveMood(tm.energy, tm.trust, s.team.morale);
+    tm.mood = deriveMood(tm.energy, tm.trust, s.team.morale, tm.mood);
   }
 }
 
@@ -53,11 +67,12 @@ export function applyStatEffects(effects: StatEffects): void {
 export function adjustTeammateStats(
   id: TeammateId,
   energyDelta: number,
-  trustDelta: number
+  trustDelta: number,
+  explicitEmotion?: MoodId
 ): void {
   const s = gameState.getState();
   const tm = s.teammates[id];
   tm.energy = clampMeter(tm.energy + energyDelta);
   tm.trust = clampMeter(tm.trust + trustDelta);
-  tm.mood = deriveMood(tm.energy, tm.trust, s.team.morale);
+  tm.mood = explicitEmotion ?? deriveMood(tm.energy, tm.trust, s.team.morale, tm.mood);
 }

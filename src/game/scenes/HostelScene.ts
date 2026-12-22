@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { CHARACTERS } from '../../data/characters';
+import { audioManager } from '../audio/AudioManager';
 import { Player, type PlayerInputDebugState } from '../entities/Player';
 import { Teammate, type TeammateId } from '../entities/Teammate';
 import { gameBus } from '../events/GameBus';
@@ -181,6 +182,7 @@ export class HostelScene extends Phaser.Scene {
     };
 
     gameBus.emit('scene:hostel-ready', undefined);
+    audioManager.playTrack('hostel');
     focusGameCanvas();
   }
 
@@ -220,6 +222,11 @@ export class HostelScene extends Phaser.Scene {
           npc.refreshLabel();
         }
         this.syncInputLock();
+      }),
+      gameBus.on('dialogue:react', ({ teammateId, playerAnim, npcAnim }) => {
+        this.player.playReaction(playerAnim);
+        const npc = this.teammates.find((t) => t.id === teammateId);
+        npc?.playReaction(npcAnim);
       }),
       gameBus.on('activity:open', () => {
         this.activityOpen = true;

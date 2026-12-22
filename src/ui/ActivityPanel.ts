@@ -200,13 +200,25 @@ export class ActivityPanelUI {
       titleWrap.append(title, fit);
 
       const status = document.createElement('span');
-      status.className = 'task-pct';
-      status.textContent =
+      status.className = `task-pct status-${state.status}`;
+      const ownerLabel =
+        state.assignedTo.length > 0
+          ? state.assignedTo.map((id) => t.characters[id].shortTag).join(', ')
+          : state.progress > 0 && state.status !== 'complete'
+            ? t.activities.yourTaskLabel
+            : t.activities.unassignedTaskLabel;
+
+      const statusWord =
         state.status === 'locked'
           ? t.activities.lockedLabel
           : state.status === 'complete'
             ? t.activities.completeLabel
-            : `${state.progress}%`;
+            : state.status === 'delayed'
+              ? `${t.activities.delayedLabel} · ${state.progress}%`
+              : state.status === 'in_progress'
+                ? `${t.activities.inProgressLabel} · ${state.progress}%`
+                : `${state.progress}%`;
+      status.textContent = `${ownerLabel} — ${statusWord}`;
 
       top.append(titleWrap, status);
 
@@ -230,7 +242,8 @@ export class ActivityPanelUI {
         const workBtn = document.createElement('button');
         workBtn.type = 'button';
         workBtn.className = 'btn btn-primary btn-sm';
-        workBtn.textContent = t.activities.workButton;
+        workBtn.textContent =
+          state.assignedTo.length > 0 ? t.activities.takeOverButton : t.activities.workButton;
         workBtn.addEventListener('click', () => {
           workBtn.blur();
           this.handleWorkTask(taskId);
@@ -264,19 +277,35 @@ export class ActivityPanelUI {
   }
 
   private handleWorkTask(taskId: TaskId): void {
-    const { gained, efficiencyBand } = workPersonallyOnTask(taskId);
     const lang = gameState.getLanguage();
     const t = getLocale(lang);
-    const tiredNote =
-      efficiencyBand === 'tired'
-        ? lang === 'hinglish'
-          ? ' (Thakaan ki wajah se slow)'
-          : ' (Slower due to low stats)'
-        : '';
-    gameBus.emit('toast:show', `${t.tasks[taskId].shortTitle} +${gained}% • 45m${tiredNote}`);
-    if (gameState.getState().runStatus === 'playing') {
-      this.close(true, true);
-    }
+    const taskTitle = t.tasks[taskId].shortTitle;
+
+    this.close(false);
+    gameBus.emit('action:sequence', {
+      kind: 'work',
+      title: taskTitle,
+      subtitle:
+        lang === 'hinglish'
+          ? 'Laptop par lock-in karke code aur notes push kar rahe ho...'
+          : 'Locked in at the laptop pushing code and notes...',
+      durationMs: 1400,
+      skippable: true,
+      onComplete: () => {
+        const { gained, efficiencyBand } = workPersonallyOnTask(taskId);
+        const tiredNote =
+          efficiencyBand === 'tired'
+            ? lang === 'hinglish'
+              ? ' (Thakaan ki wajah se slow)'
+              : ' (Slower due to low stats)'
+            : '';
+        gameBus.emit('toast:show', `${taskTitle} +${gained}%${tiredNote}`);
+        gameBus.emit('activity:close', undefined);
+        if (gameState.getState().runStatus === 'playing') {
+          maybeTriggerRandomEvent();
+        }
+      }
+    });
   }
 
   private renderBed(): void {
@@ -321,14 +350,28 @@ export class ActivityPanelUI {
           `${t.activities.napTitle} • Energy +32`
         )
       ),
-      this.createActionCard(t.activities.stretchTitle, t.activities.stretchDesc, () =>
-        runSleepSequence(
-          t.activities.stretchTitle,
-          { energy: 12, morale: 8, hunger: -3 },
-          15,
-          `${t.activities.stretchTitle} • Energy +12`
-        )
-      )
+      this.createActionCard(t.activities.stretchTitle, t.activities.stretchDesc, () => {
+        const wasEp4 = !onboarding.isComplete() && onboarding.getState().episode === 4;
+        this.close(false);
+        gameBus.emit('action:sequence', {
+          kind: 'stretch',
+          title: t.activities.stretchTitle,
+          subtitle: t.activities.stretchDesc,
+          durationMs: 1200,
+          skippable: true,
+          onComplete: () => {
+            applyStatEffects({ energy: 12, morale: 8, hunger: -3 });
+            advanceTime(15, t.activities.stretchTitle);
+            onboarding.recordBreakActivity();
+            gameBus.emit('toast:show', `${t.activities.stretchTitle} • Energy +12`);
+            gameBus.emit('activity:close', undefined);
+            if (gameState.getState().runStatus === 'playing') {
+              if (wasEp4) triggerOnboardingFirstEvent();
+              else maybeTriggerRandomEvent();
+            }
+          }
+        });
+      })
     );
     this.card.appendChild(grid);
   }
@@ -344,14 +387,28 @@ export class ActivityPanelUI {
     grid.append(
       this.createActionCard(t.activities.scrollTitle, t.activities.scrollDesc, () => {
         const wasEp4 = !onboarding.isComplete() && onboarding.getState().episode === 4;
-        applyStatEffects({ stimulation: 22, morale: 7, focus: -12 });
-        advanceTime(20);
-        onboarding.recordBreakActivity();
-        gameBus.emit('toast:show', `${t.activities.scrollTitle} • 20m`);
-        if (gameState.getState().runStatus === 'playing') {
-          this.close(true, !wasEp4);
-          if (wasEp4) triggerOnboardingFirstEvent();
-        }
+        this.close(false);
+        gameBus.emit('action:sequence', {
+          kind: 'reels',
+          title: t.activities.scrollTitle,
+          subtitle:
+            s.language === 'hinglish'
+              ? '"Bas 2 minute aur"... aur 20 minute gayab ho gaye.'
+              : '"Just two more minutes"... and twenty minutes vanished.',
+          durationMs: 1850,
+          skippable: true,
+          onComplete: () => {
+            applyStatEffects({ stimulation: 22, morale: 7, focus: -12 });
+            advanceTime(20, t.activities.scrollTitle);
+            onboarding.recordBreakActivity();
+            gameBus.emit('toast:show', `${t.activities.scrollTitle} • -20m`);
+            gameBus.emit('activity:close', undefined);
+            if (gameState.getState().runStatus === 'playing') {
+              if (wasEp4) triggerOnboardingFirstEvent();
+              else maybeTriggerRandomEvent();
+            }
+          }
+        });
       }),
       this.createActionCard(t.activities.maggiTitle, t.activities.maggiDesc, () => {
         const wasEp4 = !onboarding.isComplete() && onboarding.getState().episode === 4;
@@ -466,10 +523,21 @@ export class ActivityPanelUI {
     grid.className = 'action-cards-grid';
     grid.append(
       this.createActionCard(t.activities.chaiCuttingTitle, t.activities.chaiCuttingDesc, () => {
-        applyStatEffects({ morale: 16, trust: 10, energy: 12, hunger: 8 });
-        advanceTime(20);
-        gameBus.emit('toast:show', `${t.activities.chaiCuttingTitle} • 20m`);
-        if (gameState.getState().runStatus === 'playing') this.close(true, true);
+        this.close(false);
+        gameBus.emit('action:sequence', {
+          kind: 'chai',
+          title: t.activities.chaiCuttingTitle,
+          subtitle: t.activities.chaiSubheading,
+          durationMs: 1450,
+          skippable: true,
+          onComplete: () => {
+            applyStatEffects({ morale: 16, trust: 10, energy: 12, hunger: 8 });
+            advanceTime(20, t.activities.chaiCuttingTitle);
+            gameBus.emit('toast:show', `${t.activities.chaiCuttingTitle} • -20m`);
+            gameBus.emit('activity:close', undefined);
+            if (gameState.getState().runStatus === 'playing') maybeTriggerRandomEvent();
+          }
+        });
       }),
       this.createActionCard(t.activities.chaiBunTitle, t.activities.chaiBunDesc, () => {
         this.close(false);

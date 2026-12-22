@@ -1,8 +1,15 @@
 import { loadSavedLanguage, saveLanguage, type Language, type TaskId, type TeammateId } from '../../data/locales';
 
 export type LocationId = 'hostel' | 'mess' | 'chai' | 'terrace' | 'ending';
-export type MoodId = 'happy' | 'neutral' | 'irritated' | 'burnt_out';
-export type TaskStatus = 'locked' | 'available' | 'in_progress' | 'complete';
+export type MoodId =
+  | 'happy'
+  | 'relaxed'
+  | 'neutral'
+  | 'annoyed'
+  | 'stressed'
+  | 'disappointed'
+  | 'excited';
+export type TaskStatus = 'locked' | 'available' | 'in_progress' | 'delayed' | 'complete';
 export type RunStatus = 'playing' | 'submitted' | 'deadline_missed';
 
 export interface TeammateState {

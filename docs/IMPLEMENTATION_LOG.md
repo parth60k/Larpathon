@@ -195,6 +195,33 @@ Initialized the Git repository connected to `https://github.com/parth60k/Larpath
 - `npm run test:wasd`: Passed 12/12 individual W/A/S/D and Arrow movement assertions (0 console errors).
 - `npm run test:redesign` (`scripts/test-redesign.mjs`): Passed — visually verified editorial Title Screen, 4-page Story Intro, compact 4-item corner HUD (no Focus/Morale bars), Sleeping sequence, Eating sequence, and Classroom Ending sequence (`Absolute Cinema`, `A+` grade stamp & summary) with 0 console errors.
 
+---
+
+## 2026-12-22 — Interaction, Dialogue, Task Follow-Up & Original Soundtrack Polish
+
+### Changes Implemented
+1. **Spoken Dialogue Lines & Two-Character Conversation Animations (`phase2Dialogue.ts`, `DialoguePanel.ts`, `Player.ts`, `Teammate.ts`, `HostelScene.ts`)**:
+   - Replaced generic choice buttons with character-specific spoken sentences in both Hinglish & English.
+   - Added 2-beat conversation flow: player speaks and plays reaction tween (`smile`, `reassure`, `tease`, `serious`), followed by NPC reaction tween (`excited`, `laugh`, `smile`, `annoyed`, `sad`), persistent emotional state update (`happy`, `relaxed`, `neutral`, `annoyed`, `stressed`, `disappointed`, `excited`), and context-sensitive reply.
+2. **Carry Task / Follow-Up & Redesigned Laptop Workspace (`TaskSystem.ts`, `TimeSystem.ts`, `ActivityPanel.ts`, `DialoguePanel.ts`)**:
+   - Teammates independently progress assigned tasks over time based on skill fit, persistent emotional state, and coordination; autonomous task completion emits a contextual notification + completion chime.
+   - Added live **Task Follow-Up** spoken dialogue lines when talking to an assigned teammate, reflecting real task progress and `delayed` / `in_progress` / `complete` status.
+   - Redesigned Laptop workspace to clearly show owner (`GAMER`, `LOVERBOY`, `VIBE MGR`, `Your task`, `Unassigned`), status (`Blocked`, `Delayed`, `In Progress`, `Completed`), and **Take Over** / **Work Myself** actions.
+3. **Expanded Visual Activity Sequences & Time Deduction Feedback (`ActionCinematic.ts`, `HUD.ts`, `TimeSystem.ts`)**:
+   - Added illustrated Canvas2D sequences for **Reels** (cycling funny college reels), **Work** (typing code at laptop), **Stretch**, and **Chai**, with a clean `Skip` option.
+   - Added an animated clock-delta badge below the corner HUD (`21:00 → 21:10 (-10m) · Gamer`) synced to the single authoritative `advanceTime()` call.
+4. **Original Dynamic Background Music & Ambient Sound (`AudioManager.ts`, `LanguageSelector.ts`, `HUD.ts`, all scenes)**:
+   - Built an original procedural Web Audio API soundtrack with 7 distinct location tracks (`title`, `intro`, `hostel`, `mess`, `chai`, `terrace`, `classroom`), smooth crossfades, deadline urgency adaptation, ending chord resolutions, location-specific ambience, and 8 interaction SFX.
+   - Added Master, Music, and Ambience/SFX sliders + Mute toggle in Settings and an unobtrusive gameplay `Mute/Unmute` button, persisted in `localStorage` (`group-project-exe:audio`) with autoplay-safe unlock.
+
+### Verification
+- `npm run typecheck`: Passed (0 errors).
+- `npm run lint`: Passed (0 errors/warnings).
+- `npm run build`: Passed (`dist/` built cleanly).
+- `npm run test:wasd`: Passed 12/12 individual W/A/S/D and Arrow movement assertions (0 console errors).
+- `npm run test:polish` (`scripts/test-polish.mjs`): Passed in headless Chrome (`1366×768`) — verified spoken Hinglish choices, player→NPC reaction flow, visible time-deduction badge (`21:00 → 21:10 (-10m) · Gamer`), live task follow-up line, autonomous teammate task progression (`15% → 29%`), redesigned Laptop workspace labels, Reels cinematic (`Reels Scroll Karo (20m)`), and persisted Audio mute toggle with 0 console errors.
+
+
 
 
 

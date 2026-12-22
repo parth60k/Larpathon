@@ -93,6 +93,12 @@ export interface LocaleDictionary {
     skipOnboardingButton: string;
     replayOnboardingButton: string;
     replayIntroButton: string;
+    audioHeading: string;
+    masterVolumeLabel: string;
+    musicVolumeLabel: string;
+    sfxVolumeLabel: string;
+    muteLabel: string;
+    unmuteLabel: string;
   };
   onboarding: {
     episodePrefix: string;
@@ -117,9 +123,12 @@ export interface LocaleDictionary {
     choiceLabels: Record<ChoiceStyle, string>;
     moodLabels: {
       happy: string;
+      relaxed: string;
       neutral: string;
-      irritated: string;
-      burnt_out: string;
+      annoyed: string;
+      stressed: string;
+      disappointed: string;
+      excited: string;
       playful: string;
       thoughtful: string;
     };
@@ -129,6 +138,11 @@ export interface LocaleDictionary {
     laptopSubheading: string;
     workButton: string;
     lockedLabel: string;
+    delayedLabel: string;
+    inProgressLabel: string;
+    unassignedTaskLabel: string;
+    yourTaskLabel: string;
+    takeOverButton: string;
     completeLabel: string;
     bestFitLabel: string;
     assignedPrefix: string;

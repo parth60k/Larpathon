@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { CHARACTERS } from '../../data/characters';
+import type { CharacterReactionAnim } from '../events/GameBus';
 import { onboarding } from '../systems/OnboardingSystem';
 
 interface MovementKeys {
@@ -179,6 +180,49 @@ export class Player {
 
   public updateDepth(): void {
     this.sprite.setDepth(100 + Math.round(this.sprite.y));
+  }
+
+  public playReaction(anim: CharacterReactionAnim): void {
+    const scene = this.sprite.scene;
+    if (!scene?.tweens) return;
+    const baseY = this.sprite.y;
+
+    if (anim === 'smile' || anim === 'excited' || anim === 'laugh') {
+      scene.tweens.add({
+        targets: this.sprite,
+        y: baseY - 10,
+        duration: 130,
+        yoyo: true,
+        repeat: 1,
+        ease: 'Sine.easeOut'
+      });
+    } else if (anim === 'reassure') {
+      scene.tweens.add({
+        targets: this.sprite,
+        scaleX: 1.08,
+        scaleY: 0.94,
+        duration: 180,
+        yoyo: true,
+        ease: 'Sine.easeInOut'
+      });
+    } else if (anim === 'tease') {
+      scene.tweens.add({
+        targets: this.sprite,
+        angle: { from: -7, to: 7 },
+        duration: 110,
+        yoyo: true,
+        repeat: 1,
+        onComplete: () => this.sprite.setAngle(0)
+      });
+    } else if (anim === 'serious') {
+      scene.tweens.add({
+        targets: this.sprite,
+        scaleY: 1.07,
+        duration: 180,
+        yoyo: true,
+        ease: 'Quad.easeOut'
+      });
+    }
   }
 
   public update(delta: number): void {

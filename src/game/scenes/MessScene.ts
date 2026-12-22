@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { audioManager } from '../audio/AudioManager';
 import { Player, type PlayerInputDebugState } from '../entities/Player';
 import { Teammate } from '../entities/Teammate';
 import { gameBus } from '../events/GameBus';
@@ -135,6 +136,7 @@ export class MessScene extends Phaser.Scene {
 
     gameBus.emit('scene:location-ready', 'mess');
     gameBus.emit('state:changed', undefined);
+    audioManager.playTrack('mess');
     focusGameCanvas();
   }
 

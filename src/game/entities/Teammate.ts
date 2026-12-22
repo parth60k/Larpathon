@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { CHARACTERS } from '../../data/characters';
 import { getLocale, type Language } from '../../data/locales';
+import type { CharacterReactionAnim } from '../events/GameBus';
 import { gameState } from '../systems/GameState';
 
 export type TeammateId = 'gamer' | 'loverboy' | 'vibeManager';
@@ -69,6 +70,48 @@ export class Teammate {
     const talked = gameState.getState().talkedTo.has(this.id);
     const prefix = talked ? '' : '• ';
     this.label.setText(`${prefix}${t.characters[this.id].name}`);
+  }
+
+  public playReaction(anim: CharacterReactionAnim): void {
+    const scene = this.sprite.scene;
+    if (!scene?.tweens) return;
+    const baseX = this.sprite.x;
+    const baseY = this.baseY;
+
+    if (anim === 'excited' || anim === 'laugh' || anim === 'smile') {
+      scene.tweens.add({
+        targets: this.sprite,
+        y: baseY - (anim === 'excited' ? 14 : 9),
+        duration: 140,
+        yoyo: true,
+        repeat: anim === 'laugh' ? 2 : 1,
+        ease: 'Sine.easeOut',
+        onComplete: () => this.sprite.setY(baseY)
+      });
+    } else if (anim === 'annoyed') {
+      scene.tweens.add({
+        targets: this.sprite,
+        x: baseX + 7,
+        duration: 65,
+        yoyo: true,
+        repeat: 3,
+        ease: 'Linear',
+        onComplete: () => this.sprite.setX(baseX)
+      });
+    } else if (anim === 'sad') {
+      scene.tweens.add({
+        targets: this.sprite,
+        scaleY: 0.9,
+        y: baseY + 5,
+        duration: 240,
+        yoyo: true,
+        ease: 'Sine.easeInOut',
+        onComplete: () => {
+          this.sprite.setScale(1, 1);
+          this.sprite.setY(baseY);
+        }
+      });
+    }
   }
 
   public update(time: number): void {

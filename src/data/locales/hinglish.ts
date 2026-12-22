@@ -94,7 +94,13 @@ export const hinglishLocale: LocaleDictionary = {
       'Laptop par 5 milestones track karo, teammates ko unke best-fit tasks do, apna Bhookh/Energy/Focus sambhalo, aur Mess, Chai Tapri ya Terrace par break lo.',
     skipOnboardingButton: 'Onboarding skip karo',
     replayOnboardingButton: 'Onboarding phir se dekho',
-    replayIntroButton: 'Story Intro phir se dekho'
+    replayIntroButton: 'Story Intro phir se dekho',
+    audioHeading: 'Sound & Music',
+    masterVolumeLabel: 'Master',
+    musicVolumeLabel: 'Music',
+    sfxVolumeLabel: 'Ambience & SFX',
+    muteLabel: 'Mute',
+    unmuteLabel: 'Unmute'
   },
   onboarding: {
     episodePrefix: 'Episode',
@@ -149,9 +155,12 @@ export const hinglishLocale: LocaleDictionary = {
     },
     moodLabels: {
       happy: 'Mast mood',
+      relaxed: 'Chill',
       neutral: 'Normal',
-      irritated: 'Chidha hua',
-      burnt_out: 'Burnt out',
+      annoyed: 'Thoda chidha hua',
+      stressed: 'Stressed',
+      disappointed: 'Udaas',
+      excited: 'Full hyped',
       playful: 'Masti mein',
       thoughtful: 'Deep mode'
     }
@@ -160,8 +169,13 @@ export const hinglishLocale: LocaleDictionary = {
     laptopHeading: 'Project Board — Laptop',
     laptopSubheading: 'Milestones complete karo, dependencies dhyan rakho, aur teammates ko kaam do.',
     workButton: 'Khud kaam karo (45m)',
-    lockedLabel: 'Locked',
-    completeLabel: 'Done!',
+    lockedLabel: 'Blocked',
+    delayedLabel: 'Delayed',
+    inProgressLabel: 'In Progress',
+    unassignedTaskLabel: 'Unassigned',
+    yourTaskLabel: 'Tumhara task',
+    takeOverButton: 'Khud lo (45m)',
+    completeLabel: 'Done',
     bestFitLabel: 'Best fit:',
     assignedPrefix: 'Assigned:',
     assignButton: 'Assign',

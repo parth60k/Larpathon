@@ -20,7 +20,13 @@ export function syncTaskStatuses(): void {
       t.status = 'complete';
     } else if (!areDependenciesMet(id)) {
       t.status = 'locked';
-    } else if (t.progress > 0 || t.assignedTo.length > 0) {
+    } else if (t.assignedTo.length > 0) {
+      const anyDelayed = t.assignedTo.some((tmId) => {
+        const tm = s.teammates[tmId];
+        return tm.mood === 'annoyed' || tm.mood === 'stressed' || tm.mood === 'disappointed';
+      });
+      t.status = anyDelayed ? 'delayed' : 'in_progress';
+    } else if (t.progress > 0) {
       t.status = 'in_progress';
     } else {
       t.status = 'available';

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { getLocale } from '../../data/locales';
+import { audioManager } from '../audio/AudioManager';
 import { gameBus } from '../events/GameBus';
 import { evaluateEnding, type EndingId, type EndingOutcome } from '../systems/EndingSystem';
 import { gameState } from '../systems/GameState';
@@ -50,6 +51,7 @@ export class EndingScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.cleanup());
 
     // Sequenced classroom presentation beats (~6.2 seconds total)
+    audioManager.playTrack('classroom');
     this.scheduleBeats();
     gameBus.emit('scene:ending-ready', undefined);
   }
@@ -211,6 +213,8 @@ export class EndingScene extends Phaser.Scene {
         this.beat = 2;
         this.screenTitleText.setText(this.outcome.title[lang]);
         this.screenSubText.setText(this.outcome.teamReaction[lang]);
+        audioManager.playSfx('grade_stamp');
+        audioManager.playEndingResolution(this.outcome.id);
         this.tweens.add({
           targets: this.gradeStampGroup,
           alpha: 1,
