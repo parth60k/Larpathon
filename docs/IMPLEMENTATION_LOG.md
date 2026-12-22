@@ -77,5 +77,21 @@ Initialized the Git repository connected to `https://github.com/parth60k/Larpath
 - `npm run typecheck`: Passed (0 errors).
 - `npm run lint`: Passed (0 errors/warnings).
 - `npm run build`: Passed (`dist/` built cleanly).
-- **Browser screenshot capture**: Blocked because Chrome remote debugging (`DevToolsActivePort`) is not enabled on the host machine; dev server left running at `http://localhost:5173` for direct inspection.
+- **Browser screenshot capture**: Verified in headless Chrome at `1366×768` with 0 console errors.
+
+---
+
+## 2026-12-22 — Movement & Focus Input Hardening
+
+### Root Cause
+1. **Canvas Focus & Button Blur**: The Phaser `<canvas>` had `tabIndex = -1` and was never focused after clicking the DOM Start button, closing dialogue, or closing settings; clicking DOM buttons left focus outside the game canvas, and clicking the canvas did not restore keyboard focus.
+2. **Title-to-Hostel Startup Race**: Clicking the DOM Start button before `TitleScene.create()` finished booting could emit `ui:start-game` before `TitleScene` subscribed, leaving the user stuck on the title screen instead of entering `HostelScene`.
+3. **Single-Source Keyboard Polling**: Relying solely on Phaser's `keyCode`-based `KeyboardPlugin` made movement vulnerable to focus/blur transitions, Caps Lock, or scene-restart key state desync.
+
+### Fixes Implemented
+- Added `src/game/utils/focusCanvas.ts` (`focusGameCanvas()`) to blur active DOM buttons, set `canvas.tabIndex = 0`, and focus the canvas on `HostelScene.create()`, on `pointerdown`, and whenever dialogue/settings unlock.
+- Hardened `src/game/entities/Player.ts` with a dual-source WASD + Arrow key tracker (`Phaser.Input.Keyboard` + `window` `keydown`/`keyup` normalized via `event.code` and `event.key`), automatic key reset on `window.blur` and movement lock, and clean listener teardown in `destroy()`.
+- Explicitly enabled and reset Phaser's keyboard plugin in `HostelScene.create()` and wired `TitleScene.requestStartBeforeReady()` so early clicks on Start seamlessly transition into `HostelScene`.
+- Verified in headless Chrome (`1366×768`): immediate canvas focus (`activeTag: CANVAS`, `tabIndex: 0`), diagonal WASD (`S+D`), Arrow keys (`ArrowLeft`, `ArrowUp`), furniture collision at Study Desk, interaction prompt (`[E / Space]`), `Esc` settings toggle, and `0` console errors.
+
 

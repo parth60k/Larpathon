@@ -5,6 +5,7 @@ import { Teammate, type TeammateId } from '../entities/Teammate';
 import { gameBus } from '../events/GameBus';
 import { InteractionManager } from '../interactions/InteractionManager';
 import { gameState } from '../systems/GameState';
+import { focusGameCanvas } from '../utils/focusCanvas';
 
 const WORLD_WIDTH = 1280;
 const WORLD_HEIGHT = 740;
@@ -126,12 +127,21 @@ export class HostelScene extends Phaser.Scene {
     if (!keyboard) {
       throw new Error('Phaser keyboard input plugin is unavailable.');
     }
+    keyboard.enabled = true;
+    keyboard.resetKeys();
     this.escKey = keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
+
+    this.input.on('pointerdown', () => {
+      if (!this.dialogueOpen && !this.settingsOpen) {
+        focusGameCanvas();
+      }
+    });
 
     this.bindBusEvents();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.cleanup());
 
     gameBus.emit('scene:hostel-ready', undefined);
+    focusGameCanvas();
   }
 
   private fitRoomToViewport(viewWidth: number, viewHeight: number): void {
@@ -194,6 +204,9 @@ export class HostelScene extends Phaser.Scene {
     const locked = this.dialogueOpen || this.settingsOpen;
     this.player.setMovementLocked(locked);
     this.interactionManager.setLocked(locked);
+    if (!locked) {
+      focusGameCanvas();
+    }
   }
 
   private cleanup(): void {
@@ -205,6 +218,7 @@ export class HostelScene extends Phaser.Scene {
       unsub();
     }
     this.unsubscribers = [];
+    this.player.destroy();
     this.interactionManager.clear();
   }
 

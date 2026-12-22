@@ -247,7 +247,7 @@ function drawIllustratedCharacter(
     // Cutting chai glass
     fillStrokeRoundRect(ctx, cx + 21, torsoY + 13, 11, 14, 3, '#c97b38', 2.1);
     ctx.fillStyle = '#fff5e4';
-    ctx.fillRect(ctx.lineWidth ? cx + 23 : 0, torsoY + 14.5, 7, 3.5);
+    ctx.fillRect(cx + 23, torsoY + 14.5, 7, 3.5);
     // Tiny steam wisps
     ctx.strokeStyle = 'rgba(255, 248, 235, 0.9)';
     ctx.lineWidth = 1.8;

@@ -1,5 +1,6 @@
 import { getAllLocales, getLocale, type Language } from '../data/locales';
 import { gameBus } from '../game/events/GameBus';
+import { TitleScene } from '../game/scenes/TitleScene';
 import { gameState } from '../game/systems/GameState';
 
 export class LanguageSelectorUI {
@@ -84,7 +85,9 @@ export class LanguageSelectorUI {
     this.startButtonEl.type = 'button';
     this.startButtonEl.className = 'btn btn-primary';
     this.startButtonEl.addEventListener('click', () => {
+      this.startButtonEl.blur();
       this.hideTitle();
+      TitleScene.requestStartBeforeReady();
       gameBus.emit('ui:start-game', undefined);
     });
 

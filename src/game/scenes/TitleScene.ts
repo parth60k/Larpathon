@@ -5,6 +5,11 @@ export class TitleScene extends Phaser.Scene {
   private unsubscribers: Array<() => void> = [];
   private fanShadow?: Phaser.GameObjects.Image;
   private bg?: Phaser.GameObjects.Graphics;
+  private static pendingStart = false;
+
+  public static requestStartBeforeReady(): void {
+    TitleScene.pendingStart = true;
+  }
 
   constructor() {
     super({ key: 'TitleScene' });
@@ -27,6 +32,7 @@ export class TitleScene extends Phaser.Scene {
     this.scale.on('resize', onResize);
 
     const offStart = gameBus.on('ui:start-game', () => {
+      TitleScene.pendingStart = false;
       this.scene.start('HostelScene');
     });
     this.unsubscribers.push(offStart);
@@ -38,6 +44,12 @@ export class TitleScene extends Phaser.Scene {
       }
       this.unsubscribers = [];
     });
+
+    if (TitleScene.pendingStart) {
+      TitleScene.pendingStart = false;
+      this.scene.start('HostelScene');
+      return;
+    }
 
     gameBus.emit('scene:title-ready', undefined);
   }
