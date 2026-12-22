@@ -57,6 +57,10 @@ export class EventModalUI {
     gameBus.on('scene:title-ready', () => {
       this.close(false);
     });
+
+    gameBus.on('scene:ending-ready', () => {
+      this.close(false);
+    });
   }
 
   private pickChoice(choice: RandomEventChoice): void {

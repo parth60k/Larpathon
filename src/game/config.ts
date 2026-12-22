@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { BootScene } from './scenes/BootScene';
 import { ChaiScene } from './scenes/ChaiScene';
+import { EndingScene } from './scenes/EndingScene';
 import { HostelScene } from './scenes/HostelScene';
 import { MessScene } from './scenes/MessScene';
 import { PreloadScene } from './scenes/PreloadScene';
@@ -25,6 +26,15 @@ export function createGameConfig(parent: HTMLElement): Phaser.Types.Core.GameCon
         debug: false
       }
     },
-    scene: [BootScene, PreloadScene, TitleScene, HostelScene, MessScene, ChaiScene, TerraceScene]
+    scene: [
+      BootScene,
+      PreloadScene,
+      TitleScene,
+      HostelScene,
+      MessScene,
+      ChaiScene,
+      TerraceScene,
+      EndingScene
+    ]
   };
 }

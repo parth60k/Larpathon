@@ -12,12 +12,55 @@ export const hinglishLocale: LocaleDictionary = {
     gameName: 'GROUP PROJECT.exe',
     tagline: 'Chaar teammates. Ek deadline. Zero coordination.',
     premise:
-      'Tum ho group ke Academic Weapon. Kal subah 9 baje submission hai — tasks baanto, apna energy aur focus sambhalo, aur team ko bikharne mat do.',
-    languageHeading: 'Language chuno',
-    languageHint: 'Baad mein settings se kabhi bhi badal sakte ho.',
-    startButton: 'Hostel Room mein ghuso',
+      'Ek group project sirf 30 marks ka hona tha. Pata nahi kab woh tumhari poori personality ban gaya. Time sambhalo, teammates ko jhelo, aur kisi tarah project submit kar do.',
+    languageHeading: 'Language',
+    languageHint: 'Settings se kabhi bhi badal sakte ho.',
+    startButton: 'New Game',
+    newGameButton: 'New Game',
+    continueButton: 'Continue',
+    settingsButton: 'Settings',
+    creditsButton: 'Credits',
+    creditsHeading: 'Credits',
+    creditsBody:
+      'GROUP PROJECT.exe — Indian college hostel life se inspired ek illustrated indie game. Built with Phaser 3, TypeScript & Vite. Saara artwork aur dialogue original authored hai.',
     controlsSummary: 'Arrow Keys: Chalo  •  E / Space: Interact  •  Esc: Menu',
-    phaseBadge: 'Phase 3 Campus Build • Story Onboarding'
+    phaseBadge: 'Room 204 · Hostel Edition'
+  },
+  intro: {
+    nextButton: 'Aage',
+    backButton: 'Peeche',
+    skipButton: 'Skip',
+    enterRoomButton: 'Room 204 Mein Chalo',
+    pages: [
+      {
+        chapter: '01 / 04',
+        heading: 'Tees Marks Ki Kahani',
+        body: 'Kal subah 9 baje project submission hai. Chaar logon ka group hai, ek fixed deadline hai, aur aakhri raat shuru ho chuki hai.',
+        quote: '"Sir ne bola tha 2 hafte pehle shuru karna. Humne aaj shaam 9 baje folder banaya."',
+        visual: 'assignment'
+      },
+      {
+        chapter: '02 / 04',
+        heading: 'Tumhare Teen Teammates',
+        body: 'Gamer backend aur bugs mein tez hai par ranked match mein phansa rehta hai. Loverboy viva aur slides ka king hai par calls par gayab ho jata hai. Vibe Manager research aur morale zinda rakhta hai.',
+        quote: '"Har kisi ka apna talent hai — bas timing kisi ki match nahi karti."',
+        visual: 'squad'
+      },
+      {
+        chapter: '03 / 04',
+        heading: 'Time Aur Energy Dono Limited Hain',
+        body: 'Har task, khaana, power nap, ya campus break clock ke minutes leta hai. Bhookh ya thakaan zyada badh gayi toh kaam ki speed gir jayegi.',
+        quote: '"Kabhi lock in karna padega, kabhi mess ya chai tapri par break lena padega."',
+        visual: 'clock'
+      },
+      {
+        chapter: '04 / 04',
+        heading: 'Tumhare Faisle Ending Tay Karenge',
+        body: 'Tum teammates se kaise baat karte ho — motivate, roast, pressure, ya support — usse trust, coordination, aur kal classroom mein milne wala grade badlega.',
+        quote: '"Chalo Room 204 mein chalte hain. Deadline tik-tik kar rahi hai."',
+        visual: 'classroom'
+      }
+    ]
   },
   hud: {
     locationHostel: 'Room 204',
@@ -50,7 +93,8 @@ export const hinglishLocale: LocaleDictionary = {
     guideLoop:
       'Laptop par 5 milestones track karo, teammates ko unke best-fit tasks do, apna Bhookh/Energy/Focus sambhalo, aur Mess, Chai Tapri ya Terrace par break lo.',
     skipOnboardingButton: 'Onboarding skip karo',
-    replayOnboardingButton: 'Onboarding phir se dekho'
+    replayOnboardingButton: 'Onboarding phir se dekho',
+    replayIntroButton: 'Story Intro phir se dekho'
   },
   onboarding: {
     episodePrefix: 'Episode',
@@ -141,6 +185,13 @@ export const hinglishLocale: LocaleDictionary = {
     runSummaryTime: 'Bacha Hua Time',
     runSummaryMorale: 'Team Morale',
     playAgainButton: 'Naya Run Shuru Karo',
+    submitProjectButton: 'Abhi Submit Karo (Classroom)',
+    mainMenuButton: 'Main Menu',
+    skipCinematicButton: 'Skip',
+    eatingMessCaption: 'Steel thali par garma-garam mess khaana chal raha hai...',
+    eatingMaggiCaption: 'Kettle mein 2-minute noodles aur midnight snacks...',
+    sleepingCaption: 'Ceiling fan ghoom raha hai... thoda power nap...',
+    travelCaptionPrefix: 'Ja rahe hain:',
     travelHeading: 'Campus Mein Kahan Jaana Hai?',
     travelSubheading: 'Room 204 se bahar niklo — har jagah ka apna fayda aur time cost hai.',
     travelMessTitle: 'Hostel Mess (10m)',

@@ -67,8 +67,8 @@ export class Teammate {
   public refreshLabel(): void {
     const t = getLocale(this.currentLanguage);
     const talked = gameState.getState().talkedTo.has(this.id);
-    const marker = talked ? '✓' : '💬';
-    this.label.setText(`${marker} ${t.characters[this.id].name}`);
+    const prefix = talked ? '' : '• ';
+    this.label.setText(`${prefix}${t.characters[this.id].name}`);
   }
 
   public update(time: number): void {

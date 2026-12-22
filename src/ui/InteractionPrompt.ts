@@ -107,6 +107,12 @@ export class InteractionPromptUI {
       this.render();
     });
 
+    gameBus.on('scene:ending-ready', () => {
+      this.activePrompt = null;
+      this.suppressed = true;
+      this.render();
+    });
+
     gameBus.on('language:changed', () => {
       this.render();
     });

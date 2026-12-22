@@ -168,6 +168,34 @@ Initialized the Git repository connected to `https://github.com/parth60k/Larpath
 - `npm run test:onboarding` (`scripts/test-onboarding.mjs`): Passed — verified no WASD text in title/HUD hints, Episode 1 minimal HUD, Episode 1→2→3→4 progression, reload resuming at Episode 4/6 from `localStorage`, and Skip button cleanly unlocking free-play.
 - `npm run test:phase3`: Passed 4-location tour & state persistence with 0 console errors.
 
+---
+
+## 2026-12-22 — Player Experience & Presentation Redesign
+
+### Changes Implemented
+1. **Editorial Title Screen & Save/Continue (`TitleScene.ts`, `LanguageSelector.ts`, `GameState.ts`)**:
+   - Replaced the card-based title screen with a warm hand-drawn editorial cover (`Fraunces`, `Plus Jakarta Sans`, `IBM Plex Mono`), sunset hostel window + desk/chai illustration, clean vertical indie menu (`New Game`, `Continue`, `Settings`, `Credits`), and inline `Hinglish | English` toggle.
+   - Added automatic run save/load persistence in `localStorage` so `Continue` resumes saved location, deadline, tasks, and meters.
+2. **Illustrated 4-Page Storybook Introduction (`StoryIntro.ts`)**:
+   - Added a skippable, replayable 4-spread illustrated introduction before entering Room 204 explaining the 30-mark assignment, squad personalities, finite time/energy, and ending stakes in both Hinglish & English.
+3. **Restrained Indie Corner HUD (`HUD.ts`, `main.css`)**:
+   - Reduced permanent gameplay HUD to a single compact top-left panel with ONLY **Deadline**, **Project %**, **Hunger**, and **Energy**.
+   - Removed the visible Focus meter and permanent bottom controls/onboarding banners; replaced with a clean auto-fading contextual cue and understated top-right `Settings` button.
+   - Removed emoji icons from world beacons, NPC tags, and task badges in favor of restrained editorial dots and typography.
+4. **Visual Action Sequences & 4 Classroom Endings (`ActionCinematic.ts`, `EndingScene.ts`, `EndingSystem.ts`, `ActivityPanel.ts`)**:
+   - Added animated Canvas2D sequences for **Eating** (steaming steel thali / noodles), **Sleeping** (night moon, advancing clock, breathing blanket), and **Campus Travel**.
+   - Built `EndingScene.ts` (illustrated Indian college classroom with chalkboard, projector screen, professor podium, 4 teammates, sequenced reactions, animated grade stamp, and final summary/replay) with all 4 deterministic endings (`Absolute Cinema`, `Barely Submitted`, `Chai Fellowship`, `Blame Game`) and clean overlay dismissal on `scene:ending-ready`.
+5. **Natural Indian College Humour (`phase2Dialogue.ts`, `randomEvents.ts`, `EndingSystem.ts`)**:
+   - Added balanced, light-hearted Indian college political/election satire in both Hinglish and English.
+
+### Verification
+- `npm run typecheck`: Passed (0 errors).
+- `npm run lint`: Passed (0 errors/warnings).
+- `npm run build`: Passed (`dist/` built cleanly).
+- `npm run test:wasd`: Passed 12/12 individual W/A/S/D and Arrow movement assertions (0 console errors).
+- `npm run test:redesign` (`scripts/test-redesign.mjs`): Passed — visually verified editorial Title Screen, 4-page Story Intro, compact 4-item corner HUD (no Focus/Morale bars), Sleeping sequence, Eating sequence, and Classroom Ending sequence (`Absolute Cinema`, `A+` grade stamp & summary) with 0 console errors.
+
+
 
 
 

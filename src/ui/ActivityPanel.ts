@@ -2,7 +2,7 @@ import { getLocale, type TaskId, type TeammateId } from '../data/locales';
 import { TASK_DEFINITIONS, TASK_ORDER } from '../data/tasks';
 import { gameBus } from '../game/events/GameBus';
 import { maybeTriggerRandomEvent, triggerOnboardingFirstEvent } from '../game/systems/EventSystem';
-import { gameState, type RunStatus } from '../game/systems/GameState';
+import { gameState } from '../game/systems/GameState';
 import { onboarding } from '../game/systems/OnboardingSystem';
 import { applyStatEffects } from '../game/systems/StatSystem';
 import {
@@ -11,7 +11,7 @@ import {
   syncTaskStatuses,
   workPersonallyOnTask
 } from '../game/systems/TaskSystem';
-import { advanceTime, formatTimeRemaining } from '../game/systems/TimeSystem';
+import { advanceTime } from '../game/systems/TimeSystem';
 
 type ActivityKind =
   | 'laptop'
@@ -22,13 +22,10 @@ type ActivityKind =
   | 'chai_counter'
   | 'terrace_bench';
 
-type ModalMode = ActivityKind | 'run_summary' | null;
-
 export class ActivityPanelUI {
   private backdrop: HTMLDivElement;
   private card: HTMLElement;
-  private mode: ModalMode = null;
-  private endedStatus: RunStatus = 'playing';
+  private mode: ActivityKind | null = null;
 
   constructor(root: HTMLElement) {
     this.backdrop = document.createElement('div');
@@ -43,7 +40,7 @@ export class ActivityPanelUI {
     root.appendChild(this.backdrop);
 
     this.backdrop.addEventListener('click', (event) => {
-      if (event.target === this.backdrop && this.mode !== 'run_summary') {
+      if (event.target === this.backdrop) {
         this.close();
       }
     });
@@ -56,11 +53,8 @@ export class ActivityPanelUI {
       this.open(kind);
     });
 
-    gameBus.on('run:ended', (status) => {
-      this.endedStatus = status;
-      this.mode = 'run_summary';
-      this.backdrop.classList.remove('hidden');
-      this.render();
+    gameBus.on('run:ended', () => {
+      this.close(false);
     });
 
     gameBus.on('language:changed', () => {
@@ -75,8 +69,12 @@ export class ActivityPanelUI {
       this.close(false);
     });
 
+    gameBus.on('scene:ending-ready', () => {
+      this.close(false);
+    });
+
     window.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && this.mode && this.mode !== 'run_summary') {
+      if (event.key === 'Escape' && this.mode) {
         event.preventDefault();
         this.close();
       }
@@ -109,23 +107,13 @@ export class ActivityPanelUI {
     this.card.replaceChildren();
     if (!this.mode) return;
 
-    if (this.mode === 'laptop') {
-      this.renderLaptop();
-    } else if (this.mode === 'bed') {
-      this.renderBed();
-    } else if (this.mode === 'phone') {
-      this.renderPhone();
-    } else if (this.mode === 'travel') {
-      this.renderTravel();
-    } else if (this.mode === 'mess_counter') {
-      this.renderMess();
-    } else if (this.mode === 'chai_counter') {
-      this.renderChai();
-    } else if (this.mode === 'terrace_bench') {
-      this.renderTerrace();
-    } else if (this.mode === 'run_summary') {
-      this.renderRunSummary();
-    }
+    if (this.mode === 'laptop') this.renderLaptop();
+    else if (this.mode === 'bed') this.renderBed();
+    else if (this.mode === 'phone') this.renderPhone();
+    else if (this.mode === 'travel') this.renderTravel();
+    else if (this.mode === 'mess_counter') this.renderMess();
+    else if (this.mode === 'chai_counter') this.renderChai();
+    else if (this.mode === 'terrace_bench') this.renderTerrace();
   }
 
   private appendHeader(title: string, subtitle: string): void {
@@ -141,49 +129,54 @@ export class ActivityPanelUI {
     p.textContent = subtitle;
     left.append(h2, p);
 
-    header.appendChild(left);
+    const t = getLocale(gameState.getLanguage());
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'btn btn-sm';
+    closeBtn.textContent = t.activities.closeButton;
+    closeBtn.addEventListener('click', () => {
+      closeBtn.blur();
+      this.close();
+    });
 
-    if (this.mode !== 'run_summary') {
-      const t = getLocale(gameState.getLanguage());
-      const closeBtn = document.createElement('button');
-      closeBtn.type = 'button';
-      closeBtn.className = 'btn btn-sm';
-      closeBtn.textContent = t.activities.closeButton;
-      closeBtn.addEventListener('click', () => {
-        closeBtn.blur();
-        this.close();
-      });
-      header.appendChild(closeBtn);
-    }
-
+    header.append(left, closeBtn);
     this.card.appendChild(header);
   }
 
   private renderLaptop(): void {
     const s = gameState.getState();
-    const lang = s.language;
-    const t = getLocale(lang);
+    const t = getLocale(s.language);
+    const completion = getOverallProjectCompletion();
 
     this.appendHeader(t.activities.laptopHeading, t.activities.laptopSubheading);
 
-    // Compact team summary strip (Trust & Coordination)
-    const teamStrip = document.createElement('div');
-    teamStrip.className = 'team-strip';
-    const trustBadge = document.createElement('span');
-    trustBadge.className = 'mini-stat';
-    trustBadge.textContent = `${t.hud.trustLabel}: ${s.team.trust}/100`;
-    const coordBadge = document.createElement('span');
-    coordBadge.className = 'mini-stat';
-    coordBadge.textContent = `${t.hud.coordinationLabel}: ${s.team.coordination}/100`;
+    const topStrip = document.createElement('div');
+    topStrip.className = 'team-strip';
+
     const totalBadge = document.createElement('span');
     totalBadge.className = 'mini-stat mini-stat-accent';
-    totalBadge.textContent = `${t.hud.progressLabel}: ${getOverallProjectCompletion()}%`;
-    teamStrip.append(totalBadge, trustBadge, coordBadge);
-    this.card.appendChild(teamStrip);
+    totalBadge.textContent = `${t.hud.progressLabel}: ${completion}%`;
+    topStrip.appendChild(totalBadge);
+
+    if (completion >= 50) {
+      const submitBtn = document.createElement('button');
+      submitBtn.type = 'button';
+      submitBtn.className = 'btn btn-primary btn-sm';
+      submitBtn.textContent = t.activities.submitProjectButton;
+      submitBtn.addEventListener('click', () => {
+        submitBtn.blur();
+        this.close(false);
+        gameState.getState().runStatus = 'submitted';
+        gameState.clearSavedRun();
+        gameBus.emit('run:ended', 'submitted');
+      });
+      topStrip.appendChild(submitBtn);
+    }
+
+    this.card.appendChild(topStrip);
 
     const list = document.createElement('div');
     list.className = 'task-list';
-
     const teammates: TeammateId[] = ['gamer', 'loverboy', 'vibeManager'];
 
     for (const taskId of TASK_ORDER) {
@@ -210,9 +203,9 @@ export class ActivityPanelUI {
       status.className = 'task-pct';
       status.textContent =
         state.status === 'locked'
-          ? `🔒 ${t.activities.lockedLabel}`
+          ? t.activities.lockedLabel
           : state.status === 'complete'
-            ? `✓ ${t.activities.completeLabel}`
+            ? t.activities.completeLabel
             : `${state.progress}%`;
 
       top.append(titleWrap, status);
@@ -251,7 +244,7 @@ export class ActivityPanelUI {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = `btn btn-sm assign-pill${isAssigned ? ' active' : ''}`;
-          btn.textContent = `${isAssigned ? '✓ ' : ''}${t.characters[tmId].shortTag}`;
+          btn.textContent = t.characters[tmId].shortTag;
           btn.addEventListener('click', () => {
             btn.blur();
             assignTeammateToTask(tmId, isAssigned ? null : taskId);
@@ -290,34 +283,53 @@ export class ActivityPanelUI {
     const t = getLocale(gameState.getLanguage());
     this.appendHeader(t.activities.bedHeading, t.activities.bedSubheading);
 
+    const runSleepSequence = (
+      title: string,
+      effects: { energy: number; focus?: number; morale?: number; hunger: number },
+      minutes: number,
+      toastText: string
+    ): void => {
+      const wasEp4 = !onboarding.isComplete() && onboarding.getState().episode === 4;
+      this.close(false);
+      gameBus.emit('action:sequence', {
+        kind: 'sleep',
+        title,
+        subtitle: t.activities.sleepingCaption,
+        durationMs: 1900,
+        onComplete: () => {
+          applyStatEffects(effects);
+          advanceTime(minutes);
+          onboarding.recordBreakActivity();
+          gameBus.emit('toast:show', toastText);
+          gameBus.emit('activity:close', undefined);
+          if (gameState.getState().runStatus === 'playing') {
+            if (wasEp4) triggerOnboardingFirstEvent();
+            else maybeTriggerRandomEvent();
+          }
+        }
+      });
+    };
+
     const grid = document.createElement('div');
     grid.className = 'action-cards-grid';
-
     grid.append(
-      this.createActionCard(t.activities.napTitle, t.activities.napDesc, () => {
-        const wasEp4 = !onboarding.isComplete() && onboarding.getState().episode === 4;
-        applyStatEffects({ energy: 32, focus: 12, hunger: -8 });
-        advanceTime(40);
-        onboarding.recordBreakActivity();
-        gameBus.emit('toast:show', `${t.activities.napTitle} • Energy +32, Focus +12`);
-        if (gameState.getState().runStatus === 'playing') {
-          this.close(true, !wasEp4);
-          if (wasEp4) triggerOnboardingFirstEvent();
-        }
-      }),
-      this.createActionCard(t.activities.stretchTitle, t.activities.stretchDesc, () => {
-        const wasEp4 = !onboarding.isComplete() && onboarding.getState().episode === 4;
-        applyStatEffects({ energy: 12, morale: 8, hunger: -3 });
-        advanceTime(15);
-        onboarding.recordBreakActivity();
-        gameBus.emit('toast:show', `${t.activities.stretchTitle} • Energy +12, Morale +8`);
-        if (gameState.getState().runStatus === 'playing') {
-          this.close(true, !wasEp4);
-          if (wasEp4) triggerOnboardingFirstEvent();
-        }
-      })
+      this.createActionCard(t.activities.napTitle, t.activities.napDesc, () =>
+        runSleepSequence(
+          t.activities.napTitle,
+          { energy: 32, focus: 12, hunger: -8 },
+          40,
+          `${t.activities.napTitle} • Energy +32`
+        )
+      ),
+      this.createActionCard(t.activities.stretchTitle, t.activities.stretchDesc, () =>
+        runSleepSequence(
+          t.activities.stretchTitle,
+          { energy: 12, morale: 8, hunger: -3 },
+          15,
+          `${t.activities.stretchTitle} • Energy +12`
+        )
+      )
     );
-
     this.card.appendChild(grid);
   }
 
@@ -325,17 +337,6 @@ export class ActivityPanelUI {
     const s = gameState.getState();
     const t = getLocale(s.language);
     this.appendHeader(t.activities.phoneHeading, t.activities.phoneSubheading);
-
-    const strip = document.createElement('div');
-    strip.className = 'team-strip';
-    const stim = document.createElement('span');
-    stim.className = 'mini-stat';
-    stim.textContent = `${t.hud.stimulationLabel}: ${s.player.stimulation}/100`;
-    const hunger = document.createElement('span');
-    hunger.className = 'mini-stat';
-    hunger.textContent = `${t.hud.hungerLabel}: ${s.player.hunger}/100`;
-    strip.append(stim, hunger);
-    this.card.appendChild(strip);
 
     const grid = document.createElement('div');
     grid.className = 'action-cards-grid';
@@ -346,7 +347,7 @@ export class ActivityPanelUI {
         applyStatEffects({ stimulation: 22, morale: 7, focus: -12 });
         advanceTime(20);
         onboarding.recordBreakActivity();
-        gameBus.emit('toast:show', `${t.activities.scrollTitle} • Dopamine +22, Focus -12`);
+        gameBus.emit('toast:show', `${t.activities.scrollTitle} • 20m`);
         if (gameState.getState().runStatus === 'playing') {
           this.close(true, !wasEp4);
           if (wasEp4) triggerOnboardingFirstEvent();
@@ -354,14 +355,24 @@ export class ActivityPanelUI {
       }),
       this.createActionCard(t.activities.maggiTitle, t.activities.maggiDesc, () => {
         const wasEp4 = !onboarding.isComplete() && onboarding.getState().episode === 4;
-        applyStatEffects({ hunger: 30, energy: 8, morale: 5 });
-        advanceTime(15);
-        onboarding.recordBreakActivity();
-        gameBus.emit('toast:show', `${t.activities.maggiTitle} • +30 ${t.hud.hungerLabel}`);
-        if (gameState.getState().runStatus === 'playing') {
-          this.close(true, !wasEp4);
-          if (wasEp4) triggerOnboardingFirstEvent();
-        }
+        this.close(false);
+        gameBus.emit('action:sequence', {
+          kind: 'eat',
+          title: t.activities.maggiTitle,
+          subtitle: t.activities.eatingMaggiCaption,
+          durationMs: 1800,
+          onComplete: () => {
+            applyStatEffects({ hunger: 30, energy: 8, morale: 5 });
+            advanceTime(15);
+            onboarding.recordBreakActivity();
+            gameBus.emit('toast:show', `${t.activities.maggiTitle} • +30 ${t.hud.hungerLabel}`);
+            gameBus.emit('activity:close', undefined);
+            if (gameState.getState().runStatus === 'playing') {
+              if (wasEp4) triggerOnboardingFirstEvent();
+              else maybeTriggerRandomEvent();
+            }
+          }
+        });
       })
     );
 
@@ -372,27 +383,36 @@ export class ActivityPanelUI {
     const t = getLocale(gameState.getLanguage());
     this.appendHeader(t.activities.travelHeading, t.activities.travelSubheading);
 
-    const goCampus = (dest: 'mess' | 'chai' | 'terrace'): void => {
+    const goCampus = (dest: 'mess' | 'chai' | 'terrace', label: string): void => {
       const wasActive = !onboarding.isComplete();
       onboarding.recordCampusVisit();
-      if (wasActive && onboarding.isComplete()) {
-        gameBus.emit('toast:show', t.onboarding.completedToast);
-      }
-      this.close(true, false);
-      gameBus.emit('location:travel', dest);
+      this.close(false);
+      gameBus.emit('action:sequence', {
+        kind: 'travel',
+        title: label,
+        subtitle: `${t.activities.travelCaptionPrefix} ${label}`,
+        durationMs: 650,
+        onComplete: () => {
+          gameBus.emit('activity:close', undefined);
+          if (wasActive && onboarding.isComplete()) {
+            gameBus.emit('toast:show', t.onboarding.completedToast);
+          }
+          gameBus.emit('location:travel', dest);
+        }
+      });
     };
 
     const grid = document.createElement('div');
     grid.className = 'action-cards-grid';
     grid.append(
       this.createActionCard(t.activities.travelMessTitle, t.activities.travelMessDesc, () =>
-        goCampus('mess')
+        goCampus('mess', t.hud.locationMess)
       ),
       this.createActionCard(t.activities.travelChaiTitle, t.activities.travelChaiDesc, () =>
-        goCampus('chai')
+        goCampus('chai', t.hud.locationChai)
       ),
       this.createActionCard(t.activities.travelTerraceTitle, t.activities.travelTerraceDesc, () =>
-        goCampus('terrace')
+        goCampus('terrace', t.hud.locationTerrace)
       )
     );
     this.card.appendChild(grid);
@@ -402,21 +422,38 @@ export class ActivityPanelUI {
     const t = getLocale(gameState.getLanguage());
     this.appendHeader(t.activities.messHeading, t.activities.messSubheading);
 
+    const runEat = (
+      title: string,
+      effects: { hunger: number; energy: number; morale: number },
+      minutes: number
+    ): void => {
+      this.close(false);
+      gameBus.emit('action:sequence', {
+        kind: 'eat',
+        title,
+        subtitle: t.activities.eatingMessCaption,
+        durationMs: 1900,
+        onComplete: () => {
+          applyStatEffects(effects);
+          advanceTime(minutes);
+          gameBus.emit('toast:show', `${title} • +${effects.hunger} ${t.hud.hungerLabel}`);
+          gameBus.emit('activity:close', undefined);
+          if (gameState.getState().runStatus === 'playing') {
+            maybeTriggerRandomEvent();
+          }
+        }
+      });
+    };
+
     const grid = document.createElement('div');
     grid.className = 'action-cards-grid';
     grid.append(
-      this.createActionCard(t.activities.messThaliTitle, t.activities.messThaliDesc, () => {
-        applyStatEffects({ hunger: 48, energy: 14, morale: 4 });
-        advanceTime(25);
-        gameBus.emit('toast:show', `${t.activities.messThaliTitle} • +48 ${t.hud.hungerLabel}`);
-        if (gameState.getState().runStatus === 'playing') this.close(true, true);
-      }),
-      this.createActionCard(t.activities.messSnackTitle, t.activities.messSnackDesc, () => {
-        applyStatEffects({ hunger: 24, energy: 8, morale: 6 });
-        advanceTime(15);
-        gameBus.emit('toast:show', `${t.activities.messSnackTitle} • +24 ${t.hud.hungerLabel}`);
-        if (gameState.getState().runStatus === 'playing') this.close(true, true);
-      })
+      this.createActionCard(t.activities.messThaliTitle, t.activities.messThaliDesc, () =>
+        runEat(t.activities.messThaliTitle, { hunger: 48, energy: 14, morale: 4 }, 25)
+      ),
+      this.createActionCard(t.activities.messSnackTitle, t.activities.messSnackDesc, () =>
+        runEat(t.activities.messSnackTitle, { hunger: 24, energy: 8, morale: 6 }, 15)
+      )
     );
     this.card.appendChild(grid);
   }
@@ -431,14 +468,24 @@ export class ActivityPanelUI {
       this.createActionCard(t.activities.chaiCuttingTitle, t.activities.chaiCuttingDesc, () => {
         applyStatEffects({ morale: 16, trust: 10, energy: 12, hunger: 8 });
         advanceTime(20);
-        gameBus.emit('toast:show', `${t.activities.chaiCuttingTitle} • Morale +16, Trust +10`);
+        gameBus.emit('toast:show', `${t.activities.chaiCuttingTitle} • 20m`);
         if (gameState.getState().runStatus === 'playing') this.close(true, true);
       }),
       this.createActionCard(t.activities.chaiBunTitle, t.activities.chaiBunDesc, () => {
-        applyStatEffects({ hunger: 26, energy: 14, morale: 12 });
-        advanceTime(25);
-        gameBus.emit('toast:show', `${t.activities.chaiBunTitle} • +26 ${t.hud.hungerLabel}`);
-        if (gameState.getState().runStatus === 'playing') this.close(true, true);
+        this.close(false);
+        gameBus.emit('action:sequence', {
+          kind: 'eat',
+          title: t.activities.chaiBunTitle,
+          subtitle: t.activities.chaiSubheading,
+          durationMs: 1700,
+          onComplete: () => {
+            applyStatEffects({ hunger: 26, energy: 14, morale: 12 });
+            advanceTime(25);
+            gameBus.emit('toast:show', `${t.activities.chaiBunTitle} • +26 ${t.hud.hungerLabel}`);
+            gameBus.emit('activity:close', undefined);
+            if (gameState.getState().runStatus === 'playing') maybeTriggerRandomEvent();
+          }
+        });
       })
     );
     this.card.appendChild(grid);
@@ -454,62 +501,17 @@ export class ActivityPanelUI {
       this.createActionCard(t.activities.terraceSunsetTitle, t.activities.terraceSunsetDesc, () => {
         applyStatEffects({ energy: 22, focus: 18, morale: 14 });
         advanceTime(25);
-        gameBus.emit('toast:show', `${t.activities.terraceSunsetTitle} • Energy +22, Focus +18`);
+        gameBus.emit('toast:show', `${t.activities.terraceSunsetTitle} • Energy +22`);
         if (gameState.getState().runStatus === 'playing') this.close(true, true);
       }),
       this.createActionCard(t.activities.terraceBreatheTitle, t.activities.terraceBreatheDesc, () => {
         applyStatEffects({ focus: 10, morale: 10, energy: 6 });
         advanceTime(10);
-        gameBus.emit('toast:show', `${t.activities.terraceBreatheTitle} • Focus +10, Morale +10`);
+        gameBus.emit('toast:show', `${t.activities.terraceBreatheTitle} • Energy +6`);
         if (gameState.getState().runStatus === 'playing') this.close(true, true);
       })
     );
     this.card.appendChild(grid);
-  }
-
-  private renderRunSummary(): void {
-    const s = gameState.getState();
-    const t = getLocale(s.language);
-    const heading =
-      this.endedStatus === 'submitted'
-        ? t.activities.runCompleteHeading
-        : t.activities.deadlineMissedHeading;
-
-    this.appendHeader(heading, `${t.title.gameName} — Phase 2 Core Loop`);
-
-    const stats = document.createElement('div');
-    stats.className = 'team-strip';
-
-    const pStat = document.createElement('span');
-    pStat.className = 'mini-stat mini-stat-accent';
-    pStat.textContent = `${t.activities.runSummaryProject}: ${getOverallProjectCompletion()}%`;
-
-    const tStat = document.createElement('span');
-    tStat.className = 'mini-stat';
-    tStat.textContent = `${t.activities.runSummaryTime}: ${formatTimeRemaining(
-      s.timeRemaining,
-      t.hud.hoursShort,
-      t.hud.minsShort
-    )}`;
-
-    const mStat = document.createElement('span');
-    mStat.className = 'mini-stat';
-    mStat.textContent = `${t.activities.runSummaryMorale}: ${s.team.morale}/100`;
-
-    stats.append(pStat, tStat, mStat);
-    this.card.appendChild(stats);
-
-    const replayBtn = document.createElement('button');
-    replayBtn.type = 'button';
-    replayBtn.className = 'btn btn-primary';
-    replayBtn.textContent = t.activities.playAgainButton;
-    replayBtn.addEventListener('click', () => {
-      replayBtn.blur();
-      gameState.resetRun();
-      this.close(true, false);
-      gameBus.emit('state:changed', undefined);
-    });
-    this.card.appendChild(replayBtn);
   }
 
   private createActionCard(

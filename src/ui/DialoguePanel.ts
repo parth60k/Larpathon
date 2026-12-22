@@ -132,6 +132,10 @@ export class DialoguePanelUI {
       this.close(false);
     });
 
+    gameBus.on('scene:ending-ready', () => {
+      this.close(false);
+    });
+
     window.addEventListener('keydown', (event) => {
       if (!this.activeId || event.repeat) return;
       if (performance.now() - this.openedAt < 120) return;
@@ -347,7 +351,7 @@ export class DialoguePanelUI {
       ? `${t.dialogue.currentTaskPrefix} ${t.tasks[tm.assignedTaskId].shortTitle}`
       : t.dialogue.unassignedLabel;
     this.speakerRoleEl.textContent = `· ${charMeta.role} · ${assignedText}`;
-    this.moodPillEl.textContent = `${t.dialogue.moodLabels[tm.mood]} · ⚡${tm.energy}`;
+    this.moodPillEl.textContent = t.dialogue.moodLabels[tm.mood];
 
     // Plain-text rendering only
     this.textEl.textContent = this.currentReply

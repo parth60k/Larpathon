@@ -26,8 +26,9 @@ export const TEAMMATE_DIALOGUES: Record<TeammateId, TeammateDialogueConfig> = {
         en: 'Yo! Just clutched my game — tell me which backend bug needs squashing!'
       },
       neutral: {
-        hinglish: 'Bas 3 minute bro, queue chal raha hai... haan bol, kya status hai?',
-        en: 'Give me three minutes bro, queue is popping... yeah, what is the status?'
+        hinglish:
+          'Bas 3 minute bro, queue chal raha hai... aur haan, backend ka promise bhi election manifesto jaisa ho gaya hai, abhi fix karta hoon.',
+        en: 'Give me three minutes bro, queue is popping... and yeah, my backend promise aged like an election manifesto, fixing it right after.'
       },
       irritated: {
         hinglish: 'Bhai itna mat chilla, main kar raha hoon backend! Thoda saans lene de.',
@@ -129,8 +130,9 @@ export const TEAMMATE_DIALOGUES: Record<TeammateId, TeammateDialogueConfig> = {
       motivate: {
         style: 'motivate',
         reply: {
-          hinglish: 'Bas yahi confidence chahiye! Kal viva mein sabko impress kar denge.',
-          en: 'That is the hype I needed! We are going to crush tomorrow\'s pitch.'
+          hinglish:
+            'Bas yahi confidence chahiye! Kal sir ke saamne aisa Modi-level speech dunga ki sab bas head nod karte rahenge.',
+          en: 'That is the hype I needed! Tomorrow I will deliver a Modi-level keynote pitch so smooth the professor forgets to check the logs.'
         },
         effects: { timeCost: 15, morale: 9, trust: 7, coordination: 5 },
         teammateEnergyDelta: 10,

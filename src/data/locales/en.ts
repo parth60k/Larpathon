@@ -12,12 +12,55 @@ export const enLocale: LocaleDictionary = {
     gameName: 'GROUP PROJECT.exe',
     tagline: 'Four teammates. One deadline. Zero coordination.',
     premise:
-      'You are the Academic Weapon of the squad. Submission is at 9 AM tomorrow — assign milestones, manage your energy and focus, and keep the team together.',
-    languageHeading: 'Choose your language',
-    languageHint: 'You can switch anytime from the settings button.',
-    startButton: 'Enter Hostel Room',
+      'A group project was supposed to be worth 30 marks. Somehow, it became your entire personality. Manage your time, survive your teammates and somehow get the project submitted.',
+    languageHeading: 'Language',
+    languageHint: 'Switch anytime from Settings.',
+    startButton: 'New Game',
+    newGameButton: 'New Game',
+    continueButton: 'Continue',
+    settingsButton: 'Settings',
+    creditsButton: 'Credits',
+    creditsHeading: 'Credits',
+    creditsBody:
+      'GROUP PROJECT.exe — an illustrated indie game inspired by Indian college hostel life. Built with Phaser 3, TypeScript & Vite with original procedural artwork and authored writing.',
     controlsSummary: 'Arrow Keys: Move  •  E / Space: Interact  •  Esc: Menu',
-    phaseBadge: 'Phase 3 Campus Build • Story Onboarding'
+    phaseBadge: 'Room 204 · Hostel Edition'
+  },
+  intro: {
+    nextButton: 'Next',
+    backButton: 'Back',
+    skipButton: 'Skip',
+    enterRoomButton: 'Enter Room 204',
+    pages: [
+      {
+        chapter: '01 / 04',
+        heading: 'Worth Thirty Marks',
+        body: 'Submission is tomorrow at 9:00 AM. You are part of a four-person college project team, the clock is fixed, and the final night has just begun.',
+        quote: '"The professor gave us two weeks. We created the project folder tonight at nine."',
+        visual: 'assignment'
+      },
+      {
+        chapter: '02 / 04',
+        heading: 'Meet Your Squad',
+        body: 'Gamer is brilliant at backend and debugging between ranked matches. Loverboy owns the slides and viva pitch when he is off the phone. Vibe Manager handles research and keeps morale alive.',
+        quote: '"Everyone is genuinely talented — just rarely at the same hour."',
+        visual: 'squad'
+      },
+      {
+        chapter: '03 / 04',
+        heading: 'Time and Energy Are Finite',
+        body: 'Every milestone, meal, nap, and campus break costs minutes on the deadline. Push yourself on an empty stomach or zero sleep and your progress slows down.',
+        quote: '"Sometimes you lock in. Sometimes you step out to the mess or chai tapri."',
+        visual: 'clock'
+      },
+      {
+        chapter: '04 / 04',
+        heading: 'Your Decisions Shape the Ending',
+        body: 'How you treat your teammates — motivate, roast, pressure, or support — shifts trust, coordination, and what unfolds in tomorrow morning\'s classroom.',
+        quote: '"Step into Room 204. The deadline is ticking."',
+        visual: 'classroom'
+      }
+    ]
   },
   hud: {
     locationHostel: 'Room 204',
@@ -50,7 +93,8 @@ export const enLocale: LocaleDictionary = {
     guideLoop:
       'Track 5 project milestones on the Laptop, assign teammates to their strengths, manage Hunger/Energy/Focus, and visit the Mess, Chai Tapri, or Terrace when needed.',
     skipOnboardingButton: 'Skip Onboarding',
-    replayOnboardingButton: 'Replay Onboarding'
+    replayOnboardingButton: 'Replay Onboarding',
+    replayIntroButton: 'Replay Story Intro'
   },
   onboarding: {
     episodePrefix: 'Episode',
@@ -141,6 +185,13 @@ export const enLocale: LocaleDictionary = {
     runSummaryTime: 'Time Remaining',
     runSummaryMorale: 'Team Morale',
     playAgainButton: 'Start New Run',
+    submitProjectButton: 'Submit Project Now',
+    mainMenuButton: 'Main Menu',
+    skipCinematicButton: 'Skip',
+    eatingMessCaption: 'Sitting down with a warm steel thali in the mess...',
+    eatingMaggiCaption: 'Boiling instant noodles and sharing midnight snacks...',
+    sleepingCaption: 'The ceiling fan hums quietly... taking a short nap...',
+    travelCaptionPrefix: 'Heading to',
     travelHeading: 'Where on Campus?',
     travelSubheading: 'Step out of Room 204 — each spot helps a different need at a small time cost.',
     travelMessTitle: 'Hostel Mess (10m)',

@@ -106,8 +106,8 @@ export const RANDOM_EVENTS: RandomEventDefinition[] = [
     },
     description: {
       hinglish:
-        'Achanak room mein sannata chha gaya jab pata chala ki API auth wale part par kisi ne haath hi nahi lagaya.',
-      en: 'Sudden awkward silence hits the room when everyone realizes nobody touched the auth endpoints.'
+        'Achanak room mein sannata chha gaya jab pata chala ki API auth par kisi ne haath nahi lagaya. Bro, humare group mein toh coalition alliance se zyada internal conflicts hain — aur Rahul Gandhi se zyada baar humne yeh project restart kiya hai!',
+      en: 'Sudden silence hits when everyone realizes nobody touched auth. Honestly, our squad has more internal drama than a coalition alliance — and we have relaunched this repo more times than Rahul Gandhi has relaunched a campaign!'
     },
     choices: [
       {

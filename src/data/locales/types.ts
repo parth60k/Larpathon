@@ -39,8 +39,27 @@ export interface LocaleDictionary {
     languageHeading: string;
     languageHint: string;
     startButton: string;
+    newGameButton: string;
+    continueButton: string;
+    settingsButton: string;
+    creditsButton: string;
+    creditsHeading: string;
+    creditsBody: string;
     controlsSummary: string;
     phaseBadge: string;
+  };
+  intro: {
+    nextButton: string;
+    backButton: string;
+    skipButton: string;
+    enterRoomButton: string;
+    pages: Array<{
+      chapter: string;
+      heading: string;
+      body: string;
+      quote: string;
+      visual: 'assignment' | 'squad' | 'clock' | 'classroom';
+    }>;
   };
   hud: {
     locationHostel: string;
@@ -73,6 +92,7 @@ export interface LocaleDictionary {
     guideLoop: string;
     skipOnboardingButton: string;
     replayOnboardingButton: string;
+    replayIntroButton: string;
   };
   onboarding: {
     episodePrefix: string;
@@ -133,6 +153,13 @@ export interface LocaleDictionary {
     runSummaryTime: string;
     runSummaryMorale: string;
     playAgainButton: string;
+    submitProjectButton: string;
+    mainMenuButton: string;
+    skipCinematicButton: string;
+    eatingMessCaption: string;
+    eatingMaggiCaption: string;
+    sleepingCaption: string;
+    travelCaptionPrefix: string;
     travelHeading: string;
     travelSubheading: string;
     travelMessTitle: string;

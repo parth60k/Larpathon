@@ -145,8 +145,10 @@ try {
   await cdp.send('Page.navigate', { url: URL });
   await sleep(1500);
 
-  // Click Start button
-  await cdp.evalJson("document.querySelector('.btn-primary')?.click()");
+  // Click New Game, then Skip Story Intro to enter Room 204
+  await cdp.evalJson("document.querySelector('.menu-item-primary')?.click()");
+  await sleep(300);
+  await cdp.evalJson("document.querySelector('.story-skip-btn')?.click()");
   for (let i = 0; i < 20; i++) {
     const ready = await cdp.evalJson('Boolean(window.__GROUP_PROJECT_DEBUG__?.getPlayer?.())');
     if (ready) break;

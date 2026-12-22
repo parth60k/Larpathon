@@ -1,12 +1,14 @@
 import Phaser from 'phaser';
 import { createGameConfig } from './game/config';
 import './styles/main.css';
+import { ActionCinematicUI } from './ui/ActionCinematic';
 import { ActivityPanelUI } from './ui/ActivityPanel';
 import { DialoguePanelUI } from './ui/DialoguePanel';
 import { EventModalUI } from './ui/EventModal';
 import { HUDUI } from './ui/HUD';
 import { InteractionPromptUI } from './ui/InteractionPrompt';
 import { LanguageSelectorUI } from './ui/LanguageSelector';
+import { StoryIntroUI } from './ui/StoryIntro';
 
 function bootstrap(): void {
   const gameContainer = document.getElementById('game-container');
@@ -18,11 +20,13 @@ function bootstrap(): void {
 
   // Mount DOM overlays
   new LanguageSelectorUI(uiRoot);
+  new StoryIntroUI(uiRoot);
   new HUDUI(uiRoot);
   new InteractionPromptUI(uiRoot);
   new DialoguePanelUI(uiRoot);
   new ActivityPanelUI(uiRoot);
   new EventModalUI(uiRoot);
+  new ActionCinematicUI(uiRoot);
 
   // Boot Phaser 3
   new Phaser.Game(createGameConfig(gameContainer));

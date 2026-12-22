@@ -65,13 +65,18 @@ export function advanceTime(minutes: number): void {
   const allComplete = TASK_ORDER.every((id) => s.tasks[id].progress >= 100);
   if (allComplete) {
     s.runStatus = 'submitted';
+    gameState.clearSavedRun();
     gameBus.emit('run:ended', 'submitted');
   } else if (s.timeRemaining <= 0) {
     s.runStatus = 'deadline_missed';
+    gameState.clearSavedRun();
     gameBus.emit('run:ended', 'deadline_missed');
   } else if (getOverallProjectCompletion() >= 100) {
     s.runStatus = 'submitted';
+    gameState.clearSavedRun();
     gameBus.emit('run:ended', 'submitted');
+  } else {
+    gameState.saveProgress();
   }
 
   gameBus.emit('state:changed', undefined);

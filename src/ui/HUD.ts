@@ -13,7 +13,7 @@ interface MeterRefs {
 
 export class HUDUI {
   private container: HTMLDivElement;
-  private locationTextEl!: HTMLSpanElement;
+  private cornerPanel: HTMLElement;
   private deadlineChipEl!: HTMLDivElement;
   private progressChipEl!: HTMLDivElement;
   private deadlineLabelEl!: HTMLSpanElement;
@@ -23,153 +23,120 @@ export class HUDUI {
 
   private hungerWrapEl!: HTMLDivElement;
   private energyWrapEl!: HTMLDivElement;
-  private focusWrapEl!: HTMLDivElement;
-  private moraleWrapEl!: HTMLDivElement;
   private hungerMeter!: MeterRefs;
   private energyMeter!: MeterRefs;
-  private focusMeter!: MeterRefs;
-  private moraleMeter!: MeterRefs;
 
-  private onboardingBarEl!: HTMLDivElement;
-  private onboardingTagEl!: HTMLSpanElement;
-  private onboardingCueEl!: HTMLSpanElement;
-  private onboardingSkipBtn!: HTMLButtonElement;
-
-  private langBtnEl!: HTMLButtonElement;
-  private titleBtnEl!: HTMLButtonElement;
-  private bottomHintEl!: HTMLDivElement;
+  private menuBtnEl!: HTMLButtonElement;
+  private cueToastEl!: HTMLDivElement;
+  private cueTagEl!: HTMLSpanElement;
+  private cueTextEl!: HTMLSpanElement;
+  private cueSkipBtn!: HTMLButtonElement;
   private toastEl!: HTMLDivElement;
   private toastTimer?: number;
+  private cueTimer?: number;
+  private lastShownEpisode = 0;
 
   constructor(root: HTMLElement) {
     this.container = document.createElement('div');
     this.container.className = 'hidden';
 
-    const topBar = document.createElement('header');
-    topBar.className = 'hud-bar';
+    // Compact indie corner HUD (top-left): ONLY Deadline, Project %, Hunger, Energy
+    this.cornerPanel = document.createElement('aside');
+    this.cornerPanel.className = 'indie-hud';
+    this.cornerPanel.setAttribute('aria-label', 'Game Status');
 
-    const leftGroup = document.createElement('div');
-    leftGroup.className = 'hud-group';
+    const topStats = document.createElement('div');
+    topStats.className = 'indie-hud-row';
 
-    const locationChip = document.createElement('div');
-    locationChip.className = 'hud-chip hud-chip-accent';
-    this.locationTextEl = document.createElement('span');
-    locationChip.appendChild(this.locationTextEl);
-
-    const deadlineChip = document.createElement('div');
-    deadlineChip.className = 'hud-chip';
-    this.deadlineChipEl = deadlineChip;
+    this.deadlineChipEl = document.createElement('div');
+    this.deadlineChipEl.className = 'indie-stat';
     this.deadlineLabelEl = document.createElement('span');
-    this.deadlineLabelEl.className = 'hud-label';
+    this.deadlineLabelEl.className = 'indie-stat-label';
     this.deadlineValueEl = document.createElement('span');
-    this.deadlineValueEl.className = 'hud-mono';
-    deadlineChip.append(this.deadlineLabelEl, this.deadlineValueEl);
+    this.deadlineValueEl.className = 'indie-stat-val';
+    this.deadlineChipEl.append(this.deadlineLabelEl, this.deadlineValueEl);
 
-    const progressChip = document.createElement('div');
-    progressChip.className = 'hud-chip';
-    this.progressChipEl = progressChip;
+    this.progressChipEl = document.createElement('div');
+    this.progressChipEl.className = 'indie-stat';
     this.progressLabelEl = document.createElement('span');
-    this.progressLabelEl.className = 'hud-label';
+    this.progressLabelEl.className = 'indie-stat-label';
     this.progressValueEl = document.createElement('span');
-    this.progressValueEl.className = 'hud-mono';
-    progressChip.append(this.progressLabelEl, this.progressValueEl);
+    this.progressValueEl.className = 'indie-stat-val';
+    this.progressChipEl.append(this.progressLabelEl, this.progressValueEl);
 
-    leftGroup.append(locationChip, deadlineChip, progressChip);
+    topStats.append(this.deadlineChipEl, this.progressChipEl);
 
-    const metersGroup = document.createElement('div');
-    metersGroup.className = 'hud-meters';
+    const barsCol = document.createElement('div');
+    barsCol.className = 'indie-bars';
 
-    const hunger = this.createMeterPill('hunger');
+    const hunger = this.createMeter('hunger');
     this.hungerWrapEl = hunger.el;
     this.hungerMeter = hunger.refs;
-    const energy = this.createMeterPill('energy');
+
+    const energy = this.createMeter('energy');
     this.energyWrapEl = energy.el;
     this.energyMeter = energy.refs;
-    const focus = this.createMeterPill('focus');
-    this.focusWrapEl = focus.el;
-    this.focusMeter = focus.refs;
-    const morale = this.createMeterPill('morale');
-    this.moraleWrapEl = morale.el;
-    this.moraleMeter = morale.refs;
 
-    metersGroup.append(hunger.el, energy.el, focus.el, morale.el);
+    barsCol.append(hunger.el, energy.el);
+    this.cornerPanel.append(topStats, barsCol);
 
-    const rightGroup = document.createElement('div');
-    rightGroup.className = 'hud-group ui-interactive';
-
-    this.langBtnEl = document.createElement('button');
-    this.langBtnEl.type = 'button';
-    this.langBtnEl.className = 'btn btn-sm';
-    this.langBtnEl.addEventListener('click', () => {
-      this.langBtnEl.blur();
+    // Subtle top-right Menu button
+    this.menuBtnEl = document.createElement('button');
+    this.menuBtnEl.type = 'button';
+    this.menuBtnEl.className = 'indie-menu-btn ui-interactive';
+    this.menuBtnEl.addEventListener('click', () => {
+      this.menuBtnEl.blur();
       gameBus.emit('ui:open-settings', undefined);
     });
 
-    this.titleBtnEl = document.createElement('button');
-    this.titleBtnEl.type = 'button';
-    this.titleBtnEl.className = 'btn btn-sm';
-    this.titleBtnEl.addEventListener('click', () => {
-      this.titleBtnEl.blur();
-      gameBus.emit('ui:return-title', undefined);
-    });
-
-    rightGroup.append(this.langBtnEl, this.titleBtnEl);
-    topBar.append(leftGroup, metersGroup, rightGroup);
-
-    this.bottomHintEl = document.createElement('div');
-    this.bottomHintEl.className = 'hud-bottom-hint';
-
-    this.onboardingBarEl = document.createElement('div');
-    this.onboardingBarEl.className = 'onboarding-banner ui-interactive hidden';
-    this.onboardingTagEl = document.createElement('span');
-    this.onboardingTagEl.className = 'onboarding-tag';
-    this.onboardingCueEl = document.createElement('span');
-    this.onboardingCueEl.className = 'onboarding-cue';
-    this.onboardingSkipBtn = document.createElement('button');
-    this.onboardingSkipBtn.type = 'button';
-    this.onboardingSkipBtn.className = 'onboarding-skip';
-    this.onboardingSkipBtn.addEventListener('click', () => {
-      this.onboardingSkipBtn.blur();
+    // Small temporary contextual story cue (auto-fades; never a permanent dashboard)
+    this.cueToastEl = document.createElement('div');
+    this.cueToastEl.className = 'contextual-cue ui-interactive hidden';
+    this.cueTagEl = document.createElement('span');
+    this.cueTagEl.className = 'cue-tag';
+    this.cueTextEl = document.createElement('span');
+    this.cueTextEl.className = 'cue-text';
+    this.cueSkipBtn = document.createElement('button');
+    this.cueSkipBtn.type = 'button';
+    this.cueSkipBtn.className = 'cue-skip';
+    this.cueSkipBtn.addEventListener('click', () => {
+      this.cueSkipBtn.blur();
       onboarding.skip();
+      this.cueToastEl.classList.add('hidden');
       const loc = getLocale(gameState.getLanguage());
-      gameBus.emit('toast:show', loc.onboarding.completedToast);
+      this.showToast(loc.onboarding.completedToast);
     });
-    this.onboardingBarEl.append(
-      this.onboardingTagEl,
-      this.onboardingCueEl,
-      this.onboardingSkipBtn
-    );
+    this.cueToastEl.append(this.cueTagEl, this.cueTextEl, this.cueSkipBtn);
 
+    // Compact action feedback toast
     this.toastEl = document.createElement('div');
     this.toastEl.className = 'hud-toast hidden';
     this.toastEl.setAttribute('aria-live', 'polite');
 
-    this.container.append(topBar, this.onboardingBarEl, this.bottomHintEl, this.toastEl);
+    this.container.append(this.cornerPanel, this.menuBtnEl, this.cueToastEl, this.toastEl);
     root.appendChild(this.container);
 
     this.render();
     this.bindEvents();
   }
 
-  private createMeterPill(kind: string): { el: HTMLDivElement; refs: MeterRefs } {
+  private createMeter(kind: 'hunger' | 'energy'): { el: HTMLDivElement; refs: MeterRefs } {
     const el = document.createElement('div');
-    el.className = `meter-pill meter-${kind}`;
+    el.className = `indie-meter meter-${kind}`;
 
-    const top = document.createElement('div');
-    top.className = 'meter-top';
     const labelEl = document.createElement('span');
-    labelEl.className = 'meter-label';
-    const valueEl = document.createElement('span');
-    valueEl.className = 'meter-val';
-    top.append(labelEl, valueEl);
+    labelEl.className = 'indie-meter-label';
 
     const track = document.createElement('div');
-    track.className = 'meter-track';
+    track.className = 'indie-meter-track';
     const fillEl = document.createElement('div');
-    fillEl.className = 'meter-fill';
+    fillEl.className = 'indie-meter-fill';
     track.appendChild(fillEl);
 
-    el.append(top, track);
+    const valueEl = document.createElement('span');
+    valueEl.className = 'indie-meter-val';
+
+    el.append(labelEl, track, valueEl);
     return { el, refs: { labelEl, valueEl, fillEl } };
   }
 
@@ -182,18 +149,39 @@ export class HUDUI {
   private showToast(message: string): void {
     this.toastEl.textContent = message;
     this.toastEl.classList.remove('hidden');
-    if (this.toastTimer) {
-      window.clearTimeout(this.toastTimer);
-    }
+    if (this.toastTimer) window.clearTimeout(this.toastTimer);
     this.toastTimer = window.setTimeout(() => {
       this.toastEl.classList.add('hidden');
-    }, 3400);
+    }, 3200);
+  }
+
+  private showTemporaryCue(): void {
+    const ob = onboarding.getState();
+    if (ob.completed) {
+      this.cueToastEl.classList.add('hidden');
+      return;
+    }
+    const t = getLocale(gameState.getLanguage());
+    const epMeta = t.onboarding.episodes[ob.episode];
+    this.cueTagEl.textContent = `${t.onboarding.episodePrefix} ${ob.episode}/6`;
+    this.cueTextEl.textContent = `${epMeta.title} — ${epMeta.cue}`;
+    this.cueSkipBtn.textContent = t.onboarding.skipButton;
+    this.cueToastEl.classList.remove('hidden');
+
+    if (this.cueTimer) window.clearTimeout(this.cueTimer);
+    this.cueTimer = window.setTimeout(() => {
+      this.cueToastEl.classList.add('hidden');
+    }, 6500);
   }
 
   private bindEvents(): void {
     gameBus.on('scene:hostel-ready', () => {
       this.container.classList.remove('hidden');
       this.render();
+      if (!onboarding.isComplete()) {
+        this.lastShownEpisode = onboarding.getState().episode;
+        this.showTemporaryCue();
+      }
     });
 
     gameBus.on('scene:location-ready', () => {
@@ -205,6 +193,10 @@ export class HUDUI {
       this.container.classList.add('hidden');
     });
 
+    gameBus.on('scene:ending-ready', () => {
+      this.container.classList.add('hidden');
+    });
+
     gameBus.on('language:changed', () => {
       this.render();
     });
@@ -213,12 +205,14 @@ export class HUDUI {
       this.render();
     });
 
-    gameBus.on('onboarding:changed', () => {
+    gameBus.on('onboarding:changed', (ob) => {
       this.render();
-    });
-
-    gameBus.on('dialogue:close', () => {
-      this.render();
+      if (ob.completed) {
+        this.cueToastEl.classList.add('hidden');
+      } else if (ob.episode !== this.lastShownEpisode) {
+        this.lastShownEpisode = ob.episode;
+        this.showTemporaryCue();
+      }
     });
 
     gameBus.on('toast:show', (msg) => {
@@ -230,15 +224,6 @@ export class HUDUI {
     const s = gameState.getState();
     const t = getLocale(s.language);
 
-    const locLabel =
-      s.currentLocation === 'mess'
-        ? t.hud.locationMess
-        : s.currentLocation === 'chai'
-          ? t.hud.locationChai
-          : s.currentLocation === 'terrace'
-            ? t.hud.locationTerrace
-            : t.hud.locationHostel;
-    this.locationTextEl.textContent = locLabel;
     this.deadlineLabelEl.textContent = t.hud.deadlineLabel;
     this.deadlineValueEl.textContent = formatTimeRemaining(
       s.timeRemaining,
@@ -250,33 +235,16 @@ export class HUDUI {
 
     this.updateMeter(this.hungerMeter, t.hud.hungerLabel, s.player.hunger);
     this.updateMeter(this.energyMeter, t.hud.energyLabel, s.player.energy);
-    this.updateMeter(this.focusMeter, t.hud.focusLabel, s.player.focus);
-    this.updateMeter(this.moraleMeter, t.hud.moraleLabel, s.team.morale);
 
-    // Progressive HUD reveal during story onboarding
+    // Progressive reveal during early onboarding, then compact 4-item corner HUD
     const showDeadline = onboarding.isFeatureUnlocked('deadline');
-    const showMorale = onboarding.isFeatureUnlocked('choices');
     const showMeters = onboarding.isFeatureUnlocked('meters');
     this.deadlineChipEl.classList.toggle('hidden', !showDeadline);
     this.progressChipEl.classList.toggle('hidden', !showDeadline);
-    this.moraleWrapEl.classList.toggle('hidden', !showMorale);
     this.hungerWrapEl.classList.toggle('hidden', !showMeters);
     this.energyWrapEl.classList.toggle('hidden', !showMeters);
-    this.focusWrapEl.classList.toggle('hidden', !showMeters);
+    this.cornerPanel.classList.toggle('hidden', !showDeadline && !showMeters);
 
-    const ob = onboarding.getState();
-    if (ob.completed) {
-      this.onboardingBarEl.classList.add('hidden');
-    } else {
-      const epMeta = t.onboarding.episodes[ob.episode];
-      this.onboardingTagEl.textContent = `${t.onboarding.episodePrefix} ${ob.episode}/6`;
-      this.onboardingCueEl.textContent = `${epMeta.title} — ${epMeta.cue}`;
-      this.onboardingSkipBtn.textContent = t.onboarding.skipButton;
-      this.onboardingBarEl.classList.remove('hidden');
-    }
-
-    this.langBtnEl.textContent = `${t.hud.languageButton}: ${t.meta.label}`;
-    this.titleBtnEl.textContent = t.hud.menuButton;
-    this.bottomHintEl.textContent = t.hud.controlsHint;
+    this.menuBtnEl.textContent = t.title.settingsButton;
   }
 }

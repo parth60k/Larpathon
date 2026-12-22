@@ -44,11 +44,86 @@ export interface GameStateData {
   history: string[];
 }
 
+const SAVE_STORAGE_KEY = 'group-project-exe:save-v1';
+const INTRO_STORAGE_KEY = 'group-project-exe:intro-seen';
+
 export class GameStateStore {
   private state: GameStateData;
+  private hasSavedRun = false;
 
   constructor() {
     this.state = this.createInitialState(loadSavedLanguage());
+    this.hasSavedRun = this.checkSavedRunExists();
+  }
+
+  private checkSavedRunExists(): boolean {
+    try {
+      return Boolean(window.localStorage.getItem(SAVE_STORAGE_KEY));
+    } catch {
+      return false;
+    }
+  }
+
+  public canContinue(): boolean {
+    return this.hasSavedRun || this.checkSavedRunExists();
+  }
+
+  public hasSeenIntro(): boolean {
+    try {
+      return window.localStorage.getItem(INTRO_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  }
+
+  public markIntroSeen(): void {
+    try {
+      window.localStorage.setItem(INTRO_STORAGE_KEY, 'true');
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  public saveProgress(): void {
+    if (this.state.runStatus !== 'playing') return;
+    try {
+      const serializable = {
+        ...this.state,
+        talkedTo: Array.from(this.state.talkedTo)
+      };
+      window.localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(serializable));
+      this.hasSavedRun = true;
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  public loadSavedRun(): boolean {
+    try {
+      const raw = window.localStorage.getItem(SAVE_STORAGE_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw) as Omit<GameStateData, 'talkedTo'> & { talkedTo?: string[] };
+      const fresh = this.createInitialState(loadSavedLanguage());
+      this.state = {
+        ...fresh,
+        ...parsed,
+        language: loadSavedLanguage(),
+        talkedTo: new Set(parsed.talkedTo ?? [])
+      };
+      this.hasSavedRun = true;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  public clearSavedRun(): void {
+    try {
+      window.localStorage.removeItem(SAVE_STORAGE_KEY);
+    } catch {
+      // ignore storage errors
+    }
+    this.hasSavedRun = false;
   }
 
   private createInitialState(language: Language): GameStateData {
@@ -132,6 +207,7 @@ export class GameStateStore {
   public resetRun(): void {
     const currentLang = this.state.language;
     this.state = this.createInitialState(currentLang);
+    this.saveProgress();
   }
 }
 

@@ -979,3 +979,544 @@ body,
   color: var(--muted);
   font-weight: 600;
 }
+
+/* ==========================================================================
+   EDITORIAL INDIE REDESIGN (Title, Story Intro, Compact HUD, Cinematics, Endings)
+   ========================================================================== */
+
+body,
+#app {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+/* ---------- Editorial Title Cover ---------- */
+.title-editorial {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: clamp(28px, 6vw, 72px);
+  pointer-events: auto;
+}
+
+.title-editorial-col {
+  width: min(500px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.editorial-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.editorial-kicker {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.lang-pill-switch {
+  display: inline-flex;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.lang-switch-btn {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.lang-switch-btn.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.editorial-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.editorial-title {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(38px, 5vw, 56px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.editorial-tagline {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--terracotta);
+}
+
+.editorial-premise {
+  font-size: 15px;
+  line-height: 1.65;
+  color: #4f4036;
+  max-width: 44ch;
+}
+
+.editorial-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.menu-item {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  border-left: 3px solid transparent;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.menu-item:hover:not(:disabled) {
+  border-left-color: var(--terracotta);
+  color: var(--terracotta);
+  transform: translateX(4px);
+}
+
+.menu-item:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+
+.menu-item-primary {
+  background: var(--ink);
+  color: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  padding: 10px 24px;
+  margin-bottom: 4px;
+}
+
+.menu-item-primary:hover:not(:disabled) {
+  background: var(--teal);
+  border-color: var(--ink);
+  color: #ffffff;
+  transform: translateX(2px);
+}
+
+/* ---------- Illustrated Storybook Introduction ---------- */
+.story-intro-overlay {
+  position: absolute;
+  inset: 0;
+  background: #f4e8d2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 30;
+}
+
+.story-book {
+  width: min(820px, 100%);
+  background: var(--paper);
+  border: 2.5px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 6px 6px 0px var(--ink);
+  padding: 26px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.story-book-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.story-skip-btn {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.story-spread {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+}
+
+@media (max-width: 760px) {
+  .story-spread {
+    grid-template-columns: 1fr;
+  }
+}
+
+.story-art-frame {
+  border: 2.5px solid var(--ink);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #efe0c4;
+}
+
+.story-art-frame canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.story-text-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.story-heading {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 28px;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.story-body {
+  font-size: 15px;
+  line-height: 1.65;
+  color: #46382f;
+}
+
+.story-quote {
+  font-family: 'Fraunces', Georgia, serif;
+  font-style: italic;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--muted);
+  border-left: 3px solid var(--terracotta);
+  padding-left: 12px;
+}
+
+.story-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 6px;
+  border-top: 1.5px solid rgba(45, 34, 28, 0.16);
+}
+
+/* ---------- Restrained Compact Indie Corner HUD ---------- */
+.indie-hud {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  background: rgba(255, 248, 235, 0.94);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 3px 3px 0px var(--ink);
+  padding: 9px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 196px;
+}
+
+.indie-hud-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(45, 34, 28, 0.16);
+}
+
+.indie-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.indie-stat-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.indie-stat-val {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.indie-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.indie-meter {
+  display: grid;
+  grid-template-columns: 54px 1fr 24px;
+  align-items: center;
+  gap: 7px;
+}
+
+.indie-meter-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.indie-meter-track {
+  height: 6px;
+  background: #eadcc4;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.indie-meter-fill {
+  height: 100%;
+  transition: width 0.25s ease;
+}
+
+.indie-meter.meter-hunger .indie-meter-fill {
+  background: #d98236;
+}
+
+.indie-meter.meter-energy .indie-meter-fill {
+  background: #4e8f65;
+}
+
+.indie-meter-val {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-align: right;
+  color: var(--ink);
+}
+
+.indie-menu-btn {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: rgba(255, 248, 235, 0.94);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 2px 2px 0px var(--ink);
+  padding: 6px 12px;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.indie-menu-btn:hover {
+  background: #fff1cc;
+}
+
+.contextual-cue {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  max-width: min(560px, calc(100% - 32px));
+  background: rgba(255, 248, 235, 0.96);
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 3px 3px 0px var(--ink);
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cue-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 4px;
+  padding: 2px 7px;
+  white-space: nowrap;
+}
+
+.cue-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cue-skip {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  text-decoration: underline;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.settings-guide-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+/* ---------- Action Cinematic Sequence (Eat / Sleep / Travel) ---------- */
+.cinematic-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(30, 22, 18, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 40;
+}
+
+.cinematic-frame {
+  width: min(420px, 100%);
+  background: var(--paper);
+  border: 2.5px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 6px 6px 0px var(--ink);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.cinematic-canvas {
+  width: 100%;
+  height: auto;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+}
+
+.cinematic-title {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 21px;
+  color: var(--ink);
+}
+
+.cinematic-sub {
+  font-size: 13.5px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.cinematic-progress {
+  width: 100%;
+  height: 6px;
+  background: var(--paper-warm);
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.cinematic-progress-fill {
+  height: 100%;
+  background: var(--teal);
+}
+
+/* ---------- Classroom Ending Cinematic & Summary ---------- */
+.ending-skip-btn {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 2px 2px 0px var(--ink);
+  padding: 6px 14px;
+  cursor: pointer;
+  z-index: 35;
+}
+
+.ending-summary-wrap {
+  position: absolute;
+  inset: 0;
+  background: rgba(30, 22, 18, 0.54);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 38;
+}
+
+.ending-summary-card {
+  width: min(560px, 100%);
+  background: var(--paper);
+  border: 2.5px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 6px 6px 0px var(--ink);
+  padding: 26px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ending-summary-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ending-title {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 30px;
+  color: var(--ink);
+}
+
+.ending-grade-badge {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 32px;
+  font-weight: 800;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: #fff1cc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}

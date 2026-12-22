@@ -13,13 +13,25 @@ type EventMap = {
   'state:changed': void;
   'onboarding:changed': Readonly<OnboardingState>;
   'ui:start-game': void;
+  'ui:new-game': void;
+  'ui:continue-game': void;
+  'ui:replay-intro': void;
+  'ui:intro-complete': void;
   'ui:return-title': void;
   'ui:open-settings': void;
   'ui:close-settings': void;
   'scene:hostel-ready': void;
   'scene:location-ready': LocationId;
   'scene:title-ready': void;
+  'scene:ending-ready': void;
   'location:travel': LocationId;
+  'action:sequence': {
+    kind: 'eat' | 'sleep' | 'travel';
+    title: string;
+    subtitle: string;
+    durationMs?: number;
+    onComplete: () => void;
+  };
   'interaction:prompt': ActivePromptPayload | null;
   'dialogue:open': InteractableId;
   'dialogue:close': void;

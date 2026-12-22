@@ -4,6 +4,7 @@ import { Player, type PlayerInputDebugState } from '../entities/Player';
 import { Teammate, type TeammateId } from '../entities/Teammate';
 import { gameBus } from '../events/GameBus';
 import { InteractionManager } from '../interactions/InteractionManager';
+import type { EndingId } from '../systems/EndingSystem';
 import { gameState } from '../systems/GameState';
 import { advanceTime } from '../systems/TimeSystem';
 import { focusGameCanvas } from '../utils/focusCanvas';
@@ -167,10 +168,16 @@ export class HostelScene extends Phaser.Scene {
 
     (
       window as Window & {
-        __GROUP_PROJECT_DEBUG__?: { getPlayer: () => PlayerInputDebugState };
+        __GROUP_PROJECT_DEBUG__?: {
+          getPlayer: () => PlayerInputDebugState;
+          triggerEnding: (id?: EndingId) => void;
+        };
       }
     ).__GROUP_PROJECT_DEBUG__ = {
-      getPlayer: () => this.player.getDebugState()
+      getPlayer: () => this.player.getDebugState(),
+      triggerEnding: (id?: EndingId) => {
+        this.scene.start('EndingScene', { forceEndingId: id });
+      }
     };
 
     gameBus.emit('scene:hostel-ready', undefined);
@@ -190,16 +197,12 @@ export class HostelScene extends Phaser.Scene {
     cam.centerOn(WORLD_WIDTH * 0.5, WORLD_HEIGHT * 0.5);
   }
 
-  private addInteractBeacon(x: number, y: number, glyph: string): void {
+  private addInteractBeacon(x: number, y: number, _glyph: string): void {
     const container = this.add.container(x, y).setDepth(900);
-    const bg = this.add.circle(0, 0, 13, 0xfff8eb, 0.94);
-    bg.setStrokeStyle(2, INK, 1);
-    const label = this.add
-      .text(0, 0, glyph, {
-        fontSize: '12px'
-      })
-      .setOrigin(0.5);
-    container.add([bg, label]);
+    const outer = this.add.circle(0, 0, 7, 0xfff8eb, 0.92);
+    outer.setStrokeStyle(2, INK, 1);
+    const inner = this.add.circle(0, 0, 2.8, 0xe6a832, 1);
+    container.add([outer, inner]);
     container.setData('baseY', y);
     container.setData('phase', this.interactBeacons.length * 1.4);
     this.interactBeacons.push(container);
@@ -258,6 +261,9 @@ export class HostelScene extends Phaser.Scene {
           advanceTime(5);
           this.scene.start('TerraceScene');
         }
+      }),
+      gameBus.on('run:ended', () => {
+        this.scene.start('EndingScene');
       }),
       gameBus.on('ui:return-title', () => {
         this.scene.start('TitleScene');

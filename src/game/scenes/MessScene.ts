@@ -148,12 +148,12 @@ export class MessScene extends Phaser.Scene {
     this.cameras.main.centerOn(WORLD_WIDTH * 0.5, WORLD_HEIGHT * 0.5);
   }
 
-  private addBeacon(x: number, y: number, glyph: string): void {
+  private addBeacon(x: number, y: number, _glyph: string): void {
     const c = this.add.container(x, y).setDepth(900);
-    const bg = this.add.circle(0, 0, 14, 0xfff8eb, 0.95);
-    bg.setStrokeStyle(2, INK, 1);
-    const txt = this.add.text(0, 0, glyph, { fontSize: '13px' }).setOrigin(0.5);
-    c.add([bg, txt]);
+    const outer = this.add.circle(0, 0, 7, 0xfff8eb, 0.92);
+    outer.setStrokeStyle(2, INK, 1);
+    const inner = this.add.circle(0, 0, 2.8, 0xe6a832, 1);
+    c.add([outer, inner]);
     c.setData('baseY', y);
     c.setData('phase', this.interactBeacons.length * 1.4);
     this.interactBeacons.push(c);
@@ -294,6 +294,9 @@ export class MessScene extends Phaser.Scene {
           advanceTime(10);
           this.scene.start('HostelScene');
         }
+      }),
+      gameBus.on('run:ended', () => {
+        this.scene.start('EndingScene');
       }),
       gameBus.on('ui:return-title', () => {
         this.scene.start('TitleScene');
