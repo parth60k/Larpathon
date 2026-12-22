@@ -48,10 +48,17 @@ export interface QuestProgressState {
   expiresAtTimeRemaining: number;
 }
 
+export const INITIAL_TIME_REMAINING = 480; // 8h 00m (01:00 AM -> 09:00 AM)
+
 export interface GameStateData {
   language: Language;
   currentLocation: LocationId;
-  timeRemaining: number; // in minutes; 720 = 12h 00m
+  timeRemaining: number; // in minutes; 480 = 8h 00m
+  urgencyStage: 0 | 1 | 2 | 3;
+  chaiBoostCount: number;
+  lastHungerAlertAt: number;
+  lastEnergyAlertAt: number;
+  deadlineTriggered: boolean;
   runStatus: RunStatus;
   actionsTaken: number;
   lastEventActionIndex: number;
@@ -173,7 +180,12 @@ export class GameStateStore {
     return {
       language,
       currentLocation: 'hostel',
-      timeRemaining: 720,
+      timeRemaining: INITIAL_TIME_REMAINING,
+      urgencyStage: 0,
+      chaiBoostCount: 0,
+      lastHungerAlertAt: 999,
+      lastEnergyAlertAt: 999,
+      deadlineTriggered: false,
       runStatus: 'playing',
       actionsTaken: 0,
       lastEventActionIndex: 0,
@@ -224,8 +236,8 @@ export class GameStateStore {
       seenDisasters: [],
       history: [],
       quests: {
-        one_chai: { status: 'available', expiresAtTimeRemaining: 480 },
-        faculty_clarify: { status: 'available', expiresAtTimeRemaining: 460 }
+        one_chai: { status: 'available', expiresAtTimeRemaining: 320 },
+        faculty_clarify: { status: 'available', expiresAtTimeRemaining: 300 }
       },
       phone: {
         unreadCount: 2,
@@ -234,17 +246,17 @@ export class GameStateStore {
             id: 'init_1',
             senderId: 'gamer',
             channel: 'group',
-            clock: '21:00',
+            clock: '01:00',
             text: {
-              hinglish: 'bhai backend ka kya hua? kal kar lenge na?',
-              en: 'bro what is the plan for backend? we still have all night right?'
+              hinglish: 'bhai 8 ghante bache hain! backend ka kya scene hai?',
+              en: 'bro only 8 hours left! what is the plan for backend?'
             }
           },
           {
             id: 'init_2',
             senderId: 'loverboy',
             channel: 'group',
-            clock: '21:01',
+            clock: '01:01',
             text: {
               hinglish: 'presentation kaun bana raha hai? main intro slides dekh lunga.',
               en: 'who is on slides? I can handle the pitch deck once we have notes.'
@@ -254,10 +266,10 @@ export class GameStateStore {
             id: 'init_fac_1',
             senderId: 'faculty',
             channel: 'faculty',
-            clock: '20:45',
+            clock: '00:45',
             text: {
-              hinglish: 'Reminder: Final group project submission kal subah 09:00 AM sharp hai.',
-              en: 'Reminder: Final group project submission is tomorrow at 09:00 AM sharp.'
+              hinglish: 'Reminder: Final group project submission aaj subah 09:00 AM sharp hai (8 ghante bache).',
+              en: 'Reminder: Final group project submission is at 09:00 AM sharp (8 hours remaining).'
             }
           }
         ],
@@ -265,7 +277,7 @@ export class GameStateStore {
           {
             id: 'notif_init_1',
             kind: 'quest',
-            clock: '21:00',
+            clock: '01:00',
             text: {
               hinglish: 'Naya side quest: Bro, Bas Ek Chai (Gamer)',
               en: 'New side quest: Bro, Just One Chai (Gamer)'
@@ -274,10 +286,10 @@ export class GameStateStore {
           {
             id: 'notif_init_2',
             kind: 'faculty',
-            clock: '20:45',
+            clock: '00:45',
             text: {
-              hinglish: 'Faculty notice: Submission 09:00 AM sharp.',
-              en: 'Faculty notice: Submission at 09:00 AM sharp.'
+              hinglish: 'Faculty notice: Submission 09:00 AM sharp (8h).',
+              en: 'Faculty notice: Submission at 09:00 AM sharp (8h).'
             }
           }
         ]

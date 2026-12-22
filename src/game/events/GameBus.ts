@@ -69,6 +69,10 @@ type EventMap = {
   'faculty-bomb:close': void;
   'phone:open': void;
   'phone:close': void;
+  'urgency:changed': 0 | 1 | 2 | 3;
+  'survival:cue': 'hunger_low' | 'hunger_critical' | 'energy_low' | 'energy_critical';
+  'camera:impact': 'soft' | 'major';
+  'deadline:panic': void;
   'toast:show': string;
   'run:ended': RunStatus;
 };

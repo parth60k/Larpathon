@@ -11,6 +11,7 @@ export class Teammate {
   public readonly sprite: Phaser.Physics.Arcade.Sprite;
   private label: Phaser.GameObjects.Text;
   private baseKey: string;
+  private baseX: number;
   private baseY: number;
   private idlePeriodMs: number;
   private phaseOffsetMs: number;
@@ -22,6 +23,7 @@ export class Teammate {
     this.currentLanguage = language;
     const def = CHARACTERS[id];
     this.baseKey = def.textureKey;
+    this.baseX = def.spawnX;
     this.baseY = def.spawnY;
 
     // Distinct gentle idle tempos so NPCs don't move in mechanical unison
@@ -54,6 +56,7 @@ export class Teammate {
   }
 
   public setPosition(x: number, y: number): void {
+    this.baseX = x;
     this.baseY = y;
     this.sprite.setPosition(x, y);
     this.sprite.setDepth(100 + Math.round(y));
@@ -115,18 +118,44 @@ export class Teammate {
   }
 
   public update(time: number): void {
-    const step = Math.floor((time + this.phaseOffsetMs) / this.idlePeriodMs) % 2 === 1;
+    const urgency = gameState.getState().urgencyStage;
+    const tempoScale = urgency === 3 ? 0.42 : urgency === 2 ? 0.68 : 1.0;
+    const effectivePeriod = Math.max(180, Math.round(this.idlePeriodMs * tempoScale));
+
+    const step = Math.floor((time + this.phaseOffsetMs) / effectivePeriod) % 2 === 1;
     if (step !== this.lastIdleToggle) {
       this.lastIdleToggle = step;
       this.sprite.setTexture(step ? `${this.baseKey}_idle` : this.baseKey);
     }
 
-    const sway = Math.sin((time + this.phaseOffsetMs) * 0.0028);
-    this.label.setY(this.baseY - 104 + sway * 1.6);
-    if (this.id === 'vibeManager') {
-      this.sprite.setAngle(sway * 1.5);
-    } else if (this.id === 'loverboy') {
-      this.sprite.setAngle(sway * 1.1);
+    const swaySpeed = urgency === 3 ? 0.0085 : urgency === 2 ? 0.005 : 0.0028;
+    const sway = Math.sin((time + this.phaseOffsetMs) * swaySpeed);
+    this.label.setY(this.baseY - 104 + sway * (urgency === 3 ? 3.2 : 1.6));
+
+    if (urgency === 3) {
+      // Full panic mode: distinct per-character frantic animations!
+      if (this.id === 'gamer') {
+        const pace = Math.sin(time * 0.006) * 14;
+        this.sprite.setX(this.baseX + pace);
+        this.label.setX(this.baseX + pace);
+        this.sprite.setAngle(Math.cos(time * 0.012) * 3.5);
+      } else if (this.id === 'loverboy') {
+        this.sprite.setY(this.baseY - Math.abs(Math.sin(time * 0.009)) * 7);
+        this.sprite.setAngle(sway * 4.2);
+      } else {
+        this.sprite.setAngle(sway * 5.2);
+        this.sprite.setY(this.baseY - Math.abs(Math.cos(time * 0.0075)) * 5);
+      }
+    } else if (urgency === 2) {
+      this.sprite.setX(this.baseX);
+      this.label.setX(this.baseX);
+      this.sprite.setAngle(sway * 2.6);
+    } else {
+      if (this.id === 'vibeManager') {
+        this.sprite.setAngle(sway * 1.5);
+      } else if (this.id === 'loverboy') {
+        this.sprite.setAngle(sway * 1.1);
+      }
     }
   }
 }

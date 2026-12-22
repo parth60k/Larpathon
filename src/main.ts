@@ -3,12 +3,14 @@ import { createGameConfig } from './game/config';
 import './styles/main.css';
 import { ActionCinematicUI } from './ui/ActionCinematic';
 import { ActivityPanelUI } from './ui/ActivityPanel';
+import { DeadlinePanicUI } from './ui/DeadlinePanicModal';
 import { DialoguePanelUI } from './ui/DialoguePanel';
 import { DisasterModalUI } from './ui/DisasterModal';
 import { EventModalUI } from './ui/EventModal';
 import { HUDUI } from './ui/HUD';
 import { InteractionPromptUI } from './ui/InteractionPrompt';
 import { LanguageSelectorUI } from './ui/LanguageSelector';
+import { locationTransition } from './ui/LocationTransition';
 import { PhoneUI } from './ui/PhoneUI';
 import { StoryIntroUI } from './ui/StoryIntro';
 
@@ -29,8 +31,10 @@ function bootstrap(): void {
   new ActivityPanelUI(uiRoot);
   new EventModalUI(uiRoot);
   new DisasterModalUI(uiRoot);
+  new DeadlinePanicUI(uiRoot);
   new PhoneUI(uiRoot);
   new ActionCinematicUI(uiRoot);
+  locationTransition.mount(uiRoot);
 
   // Boot Phaser 3
   new Phaser.Game(createGameConfig(gameContainer));

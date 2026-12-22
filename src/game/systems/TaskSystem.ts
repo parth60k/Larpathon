@@ -115,26 +115,29 @@ export function workPersonallyOnTask(taskId: TaskId): {
 
   let efficiency = 1.0;
   let efficiencyBand: 'high' | 'normal' | 'tired' = 'normal';
-  if (energy < 30 || hunger < 30 || focus < 30) {
-    efficiency = 0.65;
+  if (energy < 20 || hunger < 20) {
+    efficiency = 0.58;
     efficiencyBand = 'tired';
-  } else if (energy >= 65 && focus >= 65 && hunger >= 50) {
-    efficiency = 1.2;
+  } else if (energy < 35 || hunger < 35 || focus < 30) {
+    efficiency = 0.78;
+    efficiencyBand = 'tired';
+  } else if (energy >= 65 && focus >= 60 && hunger >= 50) {
+    efficiency = 1.24;
     efficiencyBand = 'high';
   }
 
-  const fitBonus = def.bestFit === 'player' ? 1.25 : def.secondaryFit === 'player' ? 1.08 : 0.95;
-  const coordFactor = 0.9 + (s.team.coordination / 100) * 0.2;
+  const fitBonus = def.bestFit === 'player' ? 1.28 : def.secondaryFit === 'player' ? 1.1 : 0.98;
+  const coordFactor = 0.92 + (s.team.coordination / 100) * 0.22;
   const rawGain = Math.round(def.basePlayerGain * efficiency * fitBonus * coordFactor);
 
   const gained = addTaskProgress(taskId, rawGain);
   applyStatEffects({
-    energy: -14,
-    focus: -8,
-    hunger: -6,
+    energy: -11,
+    focus: -6,
+    hunger: -4,
     coordination: 2
   });
-  advanceTime(45);
+  advanceTime(35, def.id.toUpperCase());
 
   return { gained, efficiencyBand };
 }

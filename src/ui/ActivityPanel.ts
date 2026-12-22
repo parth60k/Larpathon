@@ -327,7 +327,7 @@ export class ActivityPanelUI {
         durationMs: 1900,
         onComplete: () => {
           applyStatEffects(effects);
-          advanceTime(minutes);
+          advanceTime(minutes, title);
           onboarding.recordBreakActivity();
           gameBus.emit('toast:show', toastText);
           gameBus.emit('activity:close', undefined);
@@ -345,9 +345,9 @@ export class ActivityPanelUI {
       this.createActionCard(t.activities.napTitle, t.activities.napDesc, () =>
         runSleepSequence(
           t.activities.napTitle,
-          { energy: 32, focus: 12, hunger: -8 },
-          40,
-          `${t.activities.napTitle} • Energy +32`
+          { energy: 34, focus: 12, hunger: -5 },
+          35,
+          `${t.activities.napTitle} • Energy +34`
         )
       ),
       this.createActionCard(t.activities.stretchTitle, t.activities.stretchDesc, () => {
@@ -419,8 +419,8 @@ export class ActivityPanelUI {
           subtitle: t.activities.eatingMaggiCaption,
           durationMs: 1800,
           onComplete: () => {
-            applyStatEffects({ hunger: 30, energy: 8, morale: 5 });
-            advanceTime(15);
+            applyStatEffects({ hunger: 32, energy: 8, morale: 5 });
+            advanceTime(15, t.activities.maggiTitle);
             onboarding.recordBreakActivity();
             gameBus.emit('toast:show', `${t.activities.maggiTitle} • +30 ${t.hud.hungerLabel}`);
             gameBus.emit('activity:close', undefined);
@@ -440,23 +440,15 @@ export class ActivityPanelUI {
     const t = getLocale(gameState.getLanguage());
     this.appendHeader(t.activities.travelHeading, t.activities.travelSubheading);
 
-    const goCampus = (dest: 'mess' | 'chai' | 'terrace', label: string): void => {
+    const goCampus = (dest: 'mess' | 'chai' | 'terrace', _label: string): void => {
       const wasActive = !onboarding.isComplete();
       onboarding.recordCampusVisit();
       this.close(false);
-      gameBus.emit('action:sequence', {
-        kind: 'travel',
-        title: label,
-        subtitle: `${t.activities.travelCaptionPrefix} ${label}`,
-        durationMs: 650,
-        onComplete: () => {
-          gameBus.emit('activity:close', undefined);
-          if (wasActive && onboarding.isComplete()) {
-            gameBus.emit('toast:show', t.onboarding.completedToast);
-          }
-          gameBus.emit('location:travel', dest);
-        }
-      });
+      gameBus.emit('activity:close', undefined);
+      if (wasActive && onboarding.isComplete()) {
+        gameBus.emit('toast:show', t.onboarding.completedToast);
+      }
+      gameBus.emit('location:travel', dest);
     };
 
     const grid = document.createElement('div');
@@ -492,7 +484,7 @@ export class ActivityPanelUI {
         durationMs: 1900,
         onComplete: () => {
           applyStatEffects(effects);
-          advanceTime(minutes);
+          advanceTime(minutes, title);
           gameBus.emit('toast:show', `${title} • +${effects.hunger} ${t.hud.hungerLabel}`);
           gameBus.emit('activity:close', undefined);
           if (gameState.getState().runStatus === 'playing') {
@@ -506,10 +498,10 @@ export class ActivityPanelUI {
     grid.className = 'action-cards-grid';
     grid.append(
       this.createActionCard(t.activities.messThaliTitle, t.activities.messThaliDesc, () =>
-        runEat(t.activities.messThaliTitle, { hunger: 48, energy: 14, morale: 4 }, 25)
+        runEat(t.activities.messThaliTitle, { hunger: 52, energy: 14, morale: 4 }, 25)
       ),
       this.createActionCard(t.activities.messSnackTitle, t.activities.messSnackDesc, () =>
-        runEat(t.activities.messSnackTitle, { hunger: 24, energy: 8, morale: 6 }, 15)
+        runEat(t.activities.messSnackTitle, { hunger: 26, energy: 8, morale: 6 }, 15)
       )
     );
     this.card.appendChild(grid);
@@ -531,9 +523,12 @@ export class ActivityPanelUI {
           durationMs: 1450,
           skippable: true,
           onComplete: () => {
-            applyStatEffects({ morale: 16, trust: 10, energy: 12, hunger: 8 });
-            advanceTime(20, t.activities.chaiCuttingTitle);
-            gameBus.emit('toast:show', `${t.activities.chaiCuttingTitle} • -20m`);
+            const st = gameState.getState();
+            const energyGain = Math.max(3, 12 - st.chaiBoostCount * 4);
+            st.chaiBoostCount += 1;
+            applyStatEffects({ morale: 14, trust: 9, energy: energyGain, hunger: 6 });
+            advanceTime(15, t.activities.chaiCuttingTitle);
+            gameBus.emit('toast:show', `${t.activities.chaiCuttingTitle} • Energy +${energyGain}`);
             gameBus.emit('activity:close', undefined);
             if (gameState.getState().runStatus === 'playing') maybeTriggerRandomEvent();
           }
@@ -547,8 +542,8 @@ export class ActivityPanelUI {
           subtitle: t.activities.chaiSubheading,
           durationMs: 1700,
           onComplete: () => {
-            applyStatEffects({ hunger: 26, energy: 14, morale: 12 });
-            advanceTime(25);
+            applyStatEffects({ hunger: 28, energy: 12, morale: 10 });
+            advanceTime(20, t.activities.chaiBunTitle);
             gameBus.emit('toast:show', `${t.activities.chaiBunTitle} • +26 ${t.hud.hungerLabel}`);
             gameBus.emit('activity:close', undefined);
             if (gameState.getState().runStatus === 'playing') maybeTriggerRandomEvent();
@@ -567,14 +562,14 @@ export class ActivityPanelUI {
     grid.className = 'action-cards-grid';
     grid.append(
       this.createActionCard(t.activities.terraceSunsetTitle, t.activities.terraceSunsetDesc, () => {
-        applyStatEffects({ energy: 22, focus: 18, morale: 14 });
-        advanceTime(25);
+        applyStatEffects({ energy: 22, focus: 16, morale: 14 });
+        advanceTime(20, t.activities.terraceSunsetTitle);
         gameBus.emit('toast:show', `${t.activities.terraceSunsetTitle} • Energy +22`);
         if (gameState.getState().runStatus === 'playing') this.close(true, true);
       }),
       this.createActionCard(t.activities.terraceBreatheTitle, t.activities.terraceBreatheDesc, () => {
         applyStatEffects({ focus: 10, morale: 10, energy: 6 });
-        advanceTime(10);
+        advanceTime(10, t.activities.terraceBreatheTitle);
         gameBus.emit('toast:show', `${t.activities.terraceBreatheTitle} • Energy +6`);
         if (gameState.getState().runStatus === 'playing') this.close(true, true);
       })

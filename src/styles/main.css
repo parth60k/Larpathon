@@ -2096,8 +2096,213 @@ body,
 @media (prefers-reduced-motion: reduce) {
   .phone-device,
   .disaster-card,
-  .disaster-choice-btn {
+  .disaster-choice-btn,
+  .time-delta-center,
+  .loc-transition-overlay,
+  .loc-transition-card,
+  .deadline-critical {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ==========================================================================
+   FINAL POLISH: CENTER TIME FEEDBACK, CINEMATIC TRANSITIONS & URGENCY FX
+   ========================================================================== */
+
+.time-delta-center {
+  position: fixed;
+  top: 44%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 62;
+  pointer-events: none;
+  min-width: 240px;
+  max-width: min(360px, calc(100vw - 32px));
+  padding: 13px 22px;
+  text-align: center;
+  background: rgba(251, 243, 226, 0.96);
+  border: 2.5px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 5px 5px 0 var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  animation: time-center-pop 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.time-delta-major {
+  background: #fdf0e6;
+  border-color: #a8321e;
+  box-shadow: 6px 6px 0 #5b1d12;
+}
+
+.time-delta-clock {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  letter-spacing: 0.04em;
+}
+
+.time-delta-amount {
+  font-family: 'Fraunces', serif;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.time-delta-major .time-delta-amount {
+  color: #b4331d;
+}
+
+.time-delta-reason {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.time-delta-leaving {
+  opacity: 0;
+  transform: translate(-50%, -62%) scale(0.96);
+  transition: opacity 240ms ease, transform 240ms ease;
+}
+
+@keyframes time-center-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -38%) scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* Cinematic Location Transition Overlay */
+.loc-transition-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 68;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  background: rgba(34, 24, 19, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+
+.loc-transition-overlay.entering {
+  opacity: 1;
+}
+
+.loc-transition-overlay.leaving {
+  opacity: 0;
+  transition: opacity 310ms ease;
+}
+
+.loc-transition-card {
+  padding: 20px 38px;
+  background: rgba(251, 243, 226, 0.94);
+  border: 2.5px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 6px 6px 0 var(--ink);
+  text-align: center;
+  transform: scale(0.95);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.loc-transition-overlay.entering .loc-transition-card {
+  transform: scale(1);
+}
+
+.loc-transition-rule {
+  height: 2px;
+  width: 64px;
+  margin: 0 auto;
+  background: var(--terracotta);
+}
+
+.loc-transition-title {
+  margin: 10px 0 4px;
+  font-family: 'Fraunces', serif;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+}
+
+.loc-transition-sub {
+  margin-bottom: 10px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+/* Soft Deadline Vignette & Critical Survival Cues */
+.urgency-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 600ms ease;
+  background: radial-gradient(circle at center, transparent 58%, rgba(92, 26, 18, 0.34) 100%);
+}
+
+.urgency-vignette.urgency-2 {
+  opacity: 0.55;
+}
+
+.urgency-vignette.urgency-3 {
+  opacity: 1;
+}
+
+.deadline-warn .indie-stat-val {
+  color: #b45309;
+}
+
+.deadline-critical .indie-stat-val {
+  color: #b4331d;
+  animation: deadline-pulse 1.2s ease-in-out infinite;
+}
+
+.meter-critical .indie-meter-label,
+.meter-critical .indie-meter-val {
+  color: #b4331d;
+  font-weight: 700;
+}
+
+@keyframes deadline-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.58;
+  }
+}
+
+/* Deadline Panic Reactions */
+.deadline-reactions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0 6px;
+}
+
+.deadline-reaction-row {
+  padding: 9px 12px;
+  background: #fff9ec;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.42;
+  color: var(--ink);
 }

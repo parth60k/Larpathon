@@ -18,7 +18,9 @@ export type SfxId =
   | 'eat'
   | 'sleep'
   | 'deadline_warn'
-  | 'grade_stamp';
+  | 'grade_stamp'
+  | 'stomach_rumble'
+  | 'transition_whoosh';
 
 export interface AudioSettings {
   masterVolume: number; // 0..1
@@ -157,6 +159,7 @@ class AudioManagerImpl {
   private stepTimer: number | null = null;
   private stepIndex = 0;
   private tenseMode = false;
+  private urgencyLevel: 0 | 1 | 2 = 0;
   private unlocked = false;
   private listeners = new Set<(settings: AudioSettings) => void>();
 
@@ -276,9 +279,11 @@ class AudioManagerImpl {
     return this.settings.muted;
   }
 
-  public setDeadlineUrgency(urgent: boolean): void {
-    if (this.tenseMode === urgent) return;
+  public setDeadlineUrgency(urgent: boolean, level: 0 | 1 | 2 = urgent ? 1 : 0): void {
+    const nextLevel: 0 | 1 | 2 = urgent ? (level || 1) : 0;
+    if (this.tenseMode === urgent && this.urgencyLevel === nextLevel) return;
     this.tenseMode = urgent;
+    this.urgencyLevel = nextLevel;
     if (this.currentTrack !== 'none' && this.unlocked) {
       this.startSequencer(this.currentTrack);
     }
@@ -329,7 +334,15 @@ class AudioManagerImpl {
     const preset = TRACK_PRESETS[track];
     this.stepIndex = 0;
 
-    const effectiveBpm = this.tenseMode && track === 'hostel' ? preset.bpm + 10 : preset.bpm;
+    const urgencyBpmBoost =
+      track === 'hostel' || track === 'mess' || track === 'chai'
+        ? this.urgencyLevel === 2
+          ? 20
+          : this.urgencyLevel === 1
+            ? 10
+            : 0
+        : 0;
+    const effectiveBpm = preset.bpm + urgencyBpmBoost;
     const stepMs = Math.round((60000 / effectiveBpm) / 2); // eighth-note pulse
 
     const tick = (): void => {
@@ -584,6 +597,14 @@ class AudioManagerImpl {
       case 'grade_stamp':
         tone(140, 0.16, 0.28, 'sine', 0);
         tone(440, 0.22, 0.14, 'triangle', 0.05);
+        break;
+      case 'stomach_rumble':
+        tone(110, 0.16, 0.15, 'sine', 0);
+        tone(92, 0.2, 0.14, 'triangle', 0.12);
+        break;
+      case 'transition_whoosh':
+        tone(220, 0.18, 0.08, 'sine', 0);
+        tone(310, 0.22, 0.07, 'sine', 0.08);
         break;
     }
   }

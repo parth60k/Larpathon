@@ -15,7 +15,8 @@
     "test:onboarding": "node scripts/test-onboarding.mjs",
     "test:redesign": "node scripts/test-redesign.mjs",
     "test:polish": "node scripts/test-polish.mjs",
-    "test:chaos": "node scripts/test-chaos.mjs"
+    "test:chaos": "node scripts/test-chaos.mjs",
+    "test:release": "node scripts/test-final-release.mjs"
   },
   "dependencies": {
     "phaser": "^3.90.0"

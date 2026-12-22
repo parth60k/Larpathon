@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { CHARACTERS } from '../../data/characters';
-import type { CharacterReactionAnim } from '../events/GameBus';
+import { gameBus, type CharacterReactionAnim } from '../events/GameBus';
+import { gameState } from '../systems/GameState';
 import { onboarding } from '../systems/OnboardingSystem';
 
 interface MovementKeys {
@@ -73,6 +74,7 @@ export class Player {
   private onKeyUp: (event: KeyboardEvent) => void;
   private onWindowBlur: () => void;
   private onVisibilityChange: () => void;
+  private unsubSurvival?: () => void;
 
   constructor(scene: Phaser.Scene, x: number, y: number) {
     this.sprite = scene.physics.add.sprite(x, y, CHARACTERS.player.textureKey);
@@ -138,6 +140,14 @@ export class Player {
     window.addEventListener('keyup', this.onKeyUp, { capture: true });
     window.addEventListener('blur', this.onWindowBlur);
     document.addEventListener('visibilitychange', this.onVisibilityChange);
+
+    this.unsubSurvival = gameBus.on('survival:cue', (cue) => {
+      if (cue === 'hunger_low' || cue === 'hunger_critical') {
+        this.playReaction('sad');
+      } else {
+        this.playReaction('serious');
+      }
+    });
 
     this.updateDepth();
   }
@@ -262,15 +272,17 @@ export class Player {
     if (downDown) vy += 1;
 
     if (vx !== 0 || vy !== 0) {
+      const st = gameState.getState();
+      const effectiveSpeed = st.player.energy < 20 ? this.speed * 0.86 : this.speed;
       const length = Math.hypot(vx, vy);
-      vx = (vx / length) * this.speed;
-      vy = (vy / length) * this.speed;
+      vx = (vx / length) * effectiveSpeed;
+      vy = (vy / length) * effectiveSpeed;
 
       if (vx < -5) this.sprite.setFlipX(true);
       else if (vx > 5) this.sprite.setFlipX(false);
 
       this.walkTimer += delta * 0.014;
-      this.movedDistance += (this.speed * delta) / 1000;
+      this.movedDistance += (effectiveSpeed * delta) / 1000;
       if (this.movedDistance >= 36) {
         onboarding.recordMovement();
       }
@@ -282,10 +294,12 @@ export class Player {
         this.sprite.setTexture(CHARACTERS.player.textureKey);
       }
     } else {
+      const st = gameState.getState();
+      const idleInterval = st.player.energy < 35 ? 960 : 620;
       this.sprite.setAngle(0);
-      this.sprite.setScale(1, 1);
+      this.sprite.setScale(1, st.player.energy < 20 ? 0.96 : 1);
       this.idleTimer += delta;
-      if (this.idleTimer >= 620) {
+      if (this.idleTimer >= idleInterval) {
         this.idleTimer = 0;
         this.idleFrame = !this.idleFrame;
         this.sprite.setTexture(
@@ -299,6 +313,7 @@ export class Player {
   }
 
   public destroy(): void {
+    this.unsubSurvival?.();
     window.removeEventListener('keydown', this.onKeyDown, { capture: true });
     window.removeEventListener('keyup', this.onKeyUp, { capture: true });
     window.removeEventListener('blur', this.onWindowBlur);

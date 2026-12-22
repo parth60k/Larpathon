@@ -8,8 +8,10 @@ import { InteractionManager } from '../interactions/InteractionManager';
 import { maybeTriggerDisaster, maybeTriggerFacultyBomb } from '../systems/ChaosSystem';
 import type { EndingId } from '../systems/EndingSystem';
 import { gameState } from '../systems/GameState';
+import { applyStatEffects } from '../systems/StatSystem';
 import { advanceTime } from '../systems/TimeSystem';
 import { focusGameCanvas } from '../utils/focusCanvas';
+import { locationTransition } from '../../ui/LocationTransition';
 
 const WORLD_WIDTH = 1280;
 const WORLD_HEIGHT = 740;
@@ -101,7 +103,7 @@ export class HostelScene extends Phaser.Scene {
       });
     }
 
-    // Register interactive hostel objects
+    // Register interactive hostel objects with clear wayfinding signposts
     this.interactionManager.register({
       id: 'laptop',
       kind: 'object',
@@ -111,7 +113,7 @@ export class HostelScene extends Phaser.Scene {
       ringY: 204,
       radius: 92
     });
-    this.addInteractBeacon(630, 122, '💻');
+    this.addInteractBeacon(630, 122, 'Laptop · Tasks ↓', 'Laptop · Tasks ↓');
 
     this.interactionManager.register({
       id: 'bed',
@@ -122,7 +124,7 @@ export class HostelScene extends Phaser.Scene {
       ringY: 572,
       radius: 96
     });
-    this.addInteractBeacon(178, 504, '💤');
+    this.addInteractBeacon(178, 504, 'Bed · Aaram ↓', 'Bed · Sleep ↓');
 
     this.interactionManager.register({
       id: 'phone',
@@ -133,7 +135,7 @@ export class HostelScene extends Phaser.Scene {
       ringY: 582,
       radius: 86
     });
-    this.addInteractBeacon(758, 540, '📱');
+    this.addInteractBeacon(758, 536, 'Maggi & Snacks ↓', 'Food & Snacks ↓');
 
     this.interactionManager.register({
       id: 'door',
@@ -144,7 +146,7 @@ export class HostelScene extends Phaser.Scene {
       ringY: 676,
       radius: 86
     });
-    this.addInteractBeacon(640, 686, '🚪');
+    this.addInteractBeacon(640, 686, '↑ Door · Campus', '↑ Door · Campus');
 
     this.physics.add.collider(this.player.sprite, this.colliders);
 
@@ -182,6 +184,7 @@ export class HostelScene extends Phaser.Scene {
           triggerDisaster: () => boolean;
           triggerFacultyBomb: () => boolean;
           setTimeRemaining: (mins: number) => void;
+          advanceTime: (mins: number, label?: string) => void;
           getState: () => ReturnType<typeof gameState.getState>;
         };
       }
@@ -195,6 +198,9 @@ export class HostelScene extends Phaser.Scene {
       setTimeRemaining: (mins: number) => {
         gameState.getState().timeRemaining = mins;
         gameBus.emit('state:changed', undefined);
+      },
+      advanceTime: (mins: number, label?: string) => {
+        advanceTime(mins, label);
       },
       getState: () => gameState.getState()
     };
@@ -225,14 +231,25 @@ export class HostelScene extends Phaser.Scene {
     cam.centerOn(WORLD_WIDTH * 0.5, WORLD_HEIGHT * 0.5);
   }
 
-  private addInteractBeacon(x: number, y: number, _glyph: string): void {
+  private addInteractBeacon(x: number, y: number, labelHinglish: string, labelEn: string): void {
     const container = this.add.container(x, y).setDepth(900);
-    const outer = this.add.circle(0, 0, 7, 0xfff8eb, 0.92);
-    outer.setStrokeStyle(2, INK, 1);
-    const inner = this.add.circle(0, 0, 2.8, 0xe6a832, 1);
-    container.add([outer, inner]);
+    const lang = gameState.getLanguage();
+    const text = this.add
+      .text(0, 0, lang === 'hinglish' ? labelHinglish : labelEn, {
+        fontFamily: 'IBM Plex Mono, monospace',
+        fontSize: '10.5px',
+        fontStyle: 'bold',
+        color: '#2d221c',
+        backgroundColor: '#fff6e3',
+        padding: { x: 6, y: 2 }
+      })
+      .setOrigin(0.5);
+    container.add(text);
     container.setData('baseY', y);
     container.setData('phase', this.interactBeacons.length * 1.4);
+    container.setData('labelText', text);
+    container.setData('labelHinglish', labelHinglish);
+    container.setData('labelEn', labelEn);
     this.interactBeacons.push(container);
   }
 
@@ -306,17 +323,39 @@ export class HostelScene extends Phaser.Scene {
         for (const npc of this.teammates) {
           npc.updateLanguage(lang);
         }
+        for (const beacon of this.interactBeacons) {
+          const txt = beacon.getData('labelText') as Phaser.GameObjects.Text | undefined;
+          const lh = beacon.getData('labelHinglish') as string | undefined;
+          const le = beacon.getData('labelEn') as string | undefined;
+          if (txt && lh && le) txt.setText(lang === 'hinglish' ? lh : le);
+        }
+      }),
+      gameBus.on('camera:impact', (level) => {
+        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+        if (!reduced && this.cameras?.main) {
+          this.cameras.main.shake(level === 'major' ? 210 : 120, level === 'major' ? 0.004 : 0.002);
+        }
+      }),
+      gameBus.on('deadline:panic', () => {
+        this.disasterOpen = true;
+        this.syncInputLock();
       }),
       gameBus.on('location:travel', (dest) => {
         if (dest === 'mess') {
-          advanceTime(10);
-          this.scene.start('MessScene');
+          locationTransition.transitionTo(this, 'MessScene', 'mess', () => {
+            applyStatEffects({ energy: -3 });
+            advanceTime(10, 'Walk to Mess');
+          });
         } else if (dest === 'chai') {
-          advanceTime(10);
-          this.scene.start('ChaiScene');
+          locationTransition.transitionTo(this, 'ChaiScene', 'chai', () => {
+            applyStatEffects({ energy: -3 });
+            advanceTime(10, 'Walk to Chai Tapri');
+          });
         } else if (dest === 'terrace') {
-          advanceTime(5);
-          this.scene.start('TerraceScene');
+          locationTransition.transitionTo(this, 'TerraceScene', 'terrace', () => {
+            applyStatEffects({ energy: -2 });
+            advanceTime(5, 'Walk to Terrace');
+          });
         }
       }),
       gameBus.on('run:ended', () => {

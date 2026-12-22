@@ -34,7 +34,13 @@ export class HUDUI {
   private muteBtnEl!: HTMLButtonElement;
   private isGameplayVisible = false;
   private blockingOverlayCount = 0;
+  private vignetteEl!: HTMLDivElement;
   private timeDeltaEl!: HTMLDivElement;
+  private timeDeltaClockEl!: HTMLDivElement;
+  private timeDeltaAmountEl!: HTMLDivElement;
+  private timeDeltaReasonEl!: HTMLDivElement;
+  private timeQueue: Array<{ fromClock: string; toClock: string; deltaMinutes: number; label: string }> = [];
+  private timeShowing = false;
   private timeDeltaTimer?: number;
   private cueToastEl!: HTMLDivElement;
   private cueTagEl!: HTMLSpanElement;
@@ -124,10 +130,23 @@ export class HUDUI {
     });
     topRight.append(this.phoneBtnEl, this.muteBtnEl, this.menuBtnEl);
 
-    // Compact animated time-deduction badge below corner HUD
+    // Soft atmospheric vignette for deadline urgency stages 2 & 3 (non-blocking)
+    this.vignetteEl = document.createElement('div');
+    this.vignetteEl.className = 'urgency-vignette';
+    this.vignetteEl.setAttribute('aria-hidden', 'true');
+
+    // Center-screen queued time-deduction feedback (non-blocking)
     this.timeDeltaEl = document.createElement('div');
-    this.timeDeltaEl.className = 'time-delta-badge hidden';
+    this.timeDeltaEl.className = 'time-delta-badge time-delta-center hidden';
     this.timeDeltaEl.setAttribute('aria-live', 'polite');
+
+    this.timeDeltaClockEl = document.createElement('div');
+    this.timeDeltaClockEl.className = 'time-delta-clock';
+    this.timeDeltaAmountEl = document.createElement('div');
+    this.timeDeltaAmountEl.className = 'time-delta-amount';
+    this.timeDeltaReasonEl = document.createElement('div');
+    this.timeDeltaReasonEl.className = 'time-delta-reason';
+    this.timeDeltaEl.append(this.timeDeltaClockEl, this.timeDeltaAmountEl, this.timeDeltaReasonEl);
 
     // Small temporary contextual story cue (auto-fades; never a permanent dashboard)
     this.cueToastEl = document.createElement('div');
@@ -154,6 +173,7 @@ export class HUDUI {
     this.toastEl.setAttribute('aria-live', 'polite');
 
     this.container.append(
+      this.vignetteEl,
       this.cornerPanel,
       this.timeDeltaEl,
       topRight,
@@ -303,23 +323,46 @@ export class HUDUI {
       this.showToast(msg);
     });
 
-    gameBus.on('time:deducted', ({ fromClock, toClock, deltaMinutes, label }) => {
-      const h = Math.floor(deltaMinutes / 60);
-      const m = deltaMinutes % 60;
-      const deltaStr = h > 0 ? (m > 0 ? `-${h}h ${m}m` : `-${h}h`) : `-${m}m`;
-      this.timeDeltaEl.textContent = label
-        ? `${fromClock} → ${toClock}  (${deltaStr}) · ${label}`
-        : `${fromClock} → ${toClock}  (${deltaStr})`;
-      this.timeDeltaEl.classList.remove('hidden');
-      if (this.timeDeltaTimer) window.clearTimeout(this.timeDeltaTimer);
-      this.timeDeltaTimer = window.setTimeout(() => {
-        this.timeDeltaEl.classList.add('hidden');
-      }, 2900);
+    gameBus.on('time:deducted', (payload) => {
+      this.timeQueue.push(payload);
+      if (!this.timeShowing) {
+        this.flushTimeQueue();
+      }
     });
 
     audioManager.onSettingsChange(() => {
       this.renderAudioButton();
     });
+  }
+
+  private flushTimeQueue(): void {
+    const next = this.timeQueue.shift();
+    if (!next) {
+      this.timeShowing = false;
+      this.timeDeltaEl.classList.add('hidden');
+      this.timeDeltaEl.classList.remove('time-delta-major', 'time-delta-leaving');
+      return;
+    }
+
+    this.timeShowing = true;
+    const isMajor = next.deltaMinutes >= 25;
+    this.timeDeltaClockEl.textContent = `${next.fromClock} → ${next.toClock}`;
+    this.timeDeltaAmountEl.textContent =
+      next.deltaMinutes === 1 ? '-1 MINUTE' : `-${next.deltaMinutes} MINUTES`;
+    this.timeDeltaReasonEl.textContent = next.label;
+    this.timeDeltaReasonEl.classList.toggle('hidden', !next.label);
+
+    this.timeDeltaEl.classList.remove('hidden', 'time-delta-leaving');
+    this.timeDeltaEl.classList.toggle('time-delta-major', isMajor);
+
+    const visibleMs = isMajor ? 2100 : 1650;
+    if (this.timeDeltaTimer) window.clearTimeout(this.timeDeltaTimer);
+    this.timeDeltaTimer = window.setTimeout(() => {
+      this.timeDeltaEl.classList.add('time-delta-leaving');
+      this.timeDeltaTimer = window.setTimeout(() => {
+        this.flushTimeQueue();
+      }, 260);
+    }, visibleMs);
   }
 
   private renderAudioButton(): void {
@@ -343,6 +386,15 @@ export class HUDUI {
 
     this.updateMeter(this.hungerMeter, t.hud.hungerLabel, s.player.hunger);
     this.updateMeter(this.energyMeter, t.hud.energyLabel, s.player.energy);
+
+    // Visual urgency & critical survival states
+    this.deadlineChipEl.classList.toggle('deadline-critical', s.urgencyStage >= 3);
+    this.deadlineChipEl.classList.toggle('deadline-warn', s.urgencyStage === 2);
+    this.hungerWrapEl.classList.toggle('meter-critical', s.player.hunger < 25);
+    this.energyWrapEl.classList.toggle('meter-critical', s.player.energy < 25);
+
+    this.vignetteEl.classList.toggle('urgency-2', s.urgencyStage === 2);
+    this.vignetteEl.classList.toggle('urgency-3', s.urgencyStage >= 3);
 
     // Progressive reveal during early onboarding, then compact 4-item corner HUD
     const showDeadline = onboarding.isFeatureUnlocked('deadline');

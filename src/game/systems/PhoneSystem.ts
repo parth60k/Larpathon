@@ -1,11 +1,14 @@
 import type { Language, TeammateId } from '../../data/locales';
 import { audioManager } from '../audio/AudioManager';
 import { gameBus } from '../events/GameBus';
-import { gameState, type PhoneNotification } from './GameState';
+import { gameState, INITIAL_TIME_REMAINING, type PhoneNotification } from './GameState';
 
 function computeClock(minutesRemaining: number): string {
-  const elapsed = Math.max(0, Math.min(720, 720 - Math.round(minutesRemaining)));
-  const totalMins = (21 * 60 + elapsed) % (24 * 60);
+  const elapsed = Math.max(
+    0,
+    Math.min(INITIAL_TIME_REMAINING, INITIAL_TIME_REMAINING - Math.round(minutesRemaining))
+  );
+  const totalMins = (1 * 60 + elapsed) % (24 * 60);
   const hh = Math.floor(totalMins / 60)
     .toString()
     .padStart(2, '0');

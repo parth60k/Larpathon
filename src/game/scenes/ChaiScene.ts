@@ -5,8 +5,10 @@ import { Teammate } from '../entities/Teammate';
 import { gameBus } from '../events/GameBus';
 import { InteractionManager } from '../interactions/InteractionManager';
 import { gameState } from '../systems/GameState';
+import { applyStatEffects } from '../systems/StatSystem';
 import { advanceTime } from '../systems/TimeSystem';
 import { focusGameCanvas } from '../utils/focusCanvas';
+import { locationTransition } from '../../ui/LocationTransition';
 
 const WORLD_WIDTH = 1280;
 const WORLD_HEIGHT = 740;
@@ -86,7 +88,7 @@ export class ChaiScene extends Phaser.Scene {
       ringY: 256,
       radius: 105
     });
-    this.addBeacon(640, 148, '☕');
+    this.addBeacon(640, 148, 'Chai & Bun Maska ↓', 'Chai & Snacks ↓');
 
     this.interactionManager.register({
       id: 'chai_talk',
@@ -107,7 +109,7 @@ export class ChaiScene extends Phaser.Scene {
       ringY: 676,
       radius: 88
     });
-    this.addBeacon(640, 686, '🏠');
+    this.addBeacon(640, 686, '↑ Room 204', '↑ Room 204');
 
     this.physics.add.collider(this.player.sprite, this.colliders);
 
@@ -164,12 +166,19 @@ export class ChaiScene extends Phaser.Scene {
     this.cameras.main.centerOn(WORLD_WIDTH * 0.5, WORLD_HEIGHT * 0.5);
   }
 
-  private addBeacon(x: number, y: number, _glyph: string): void {
+  private addBeacon(x: number, y: number, labelHinglish: string, labelEn: string): void {
     const c = this.add.container(x, y).setDepth(900);
-    const outer = this.add.circle(0, 0, 7, 0xfff8eb, 0.92);
-    outer.setStrokeStyle(2, INK, 1);
-    const inner = this.add.circle(0, 0, 2.8, 0xe6a832, 1);
-    c.add([outer, inner]);
+    const txt = this.add
+      .text(0, 0, gameState.getLanguage() === 'hinglish' ? labelHinglish : labelEn, {
+        fontFamily: 'IBM Plex Mono, monospace',
+        fontSize: '10.5px',
+        fontStyle: 'bold',
+        color: '#2d221c',
+        backgroundColor: '#fff6e3',
+        padding: { x: 6, y: 2 }
+      })
+      .setOrigin(0.5);
+    c.add(txt);
     c.setData('baseY', y);
     c.setData('phase', this.interactBeacons.length * 1.4);
     this.interactBeacons.push(c);
@@ -348,10 +357,22 @@ export class ChaiScene extends Phaser.Scene {
       gameBus.on('language:changed', (lang) => {
         for (const npc of this.teammates) npc.updateLanguage(lang);
       }),
+      gameBus.on('camera:impact', (level) => {
+        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+        if (!reduced && this.cameras?.main) {
+          this.cameras.main.shake(level === 'major' ? 210 : 120, level === 'major' ? 0.004 : 0.002);
+        }
+      }),
+      gameBus.on('deadline:panic', () => {
+        this.disasterOpen = true;
+        this.syncLock();
+      }),
       gameBus.on('location:travel', (dest) => {
         if (dest === 'hostel') {
-          advanceTime(10);
-          this.scene.start('HostelScene');
+          locationTransition.transitionTo(this, 'HostelScene', 'hostel', () => {
+            applyStatEffects({ energy: -3 });
+            advanceTime(10, 'Return to Room 204');
+          });
         }
       }),
       gameBus.on('run:ended', () => {
